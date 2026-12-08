@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SEGARA 3D CAD Studio — Proposal INCO X CRAFT 2026</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #canvas-container {
+      touch-action: none;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(241, 245, 249, 0.7);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.55);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.75);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #cbd5e1;
+      height: 7px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #c2410c;
+      cursor: pointer;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.4);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover,
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+    .pb-safe {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="bg-stone-100 text-slate-800 w-screen h-[100dvh] relative">
+
+  <!-- Kanvas 3D Fullscreen -->
+  <div id="canvas-container" class="w-full h-full relative cursor-grab active:cursor-grabbing"></div>
+
+  <!-- Header Atas Kiri: Identitas Proyek & Inspektor Komponen -->
+  <div class="absolute top-2.5 left-2.5 right-2.5 sm:right-auto sm:top-3 sm:left-3 z-20 pointer-events-none sm:w-[390px]">
+    <div class="bg-white/92 backdrop-blur-md border border-stone-300/90 rounded-2xl p-2.5 sm:p-3.5 shadow-lg pointer-events-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-orange-700 to-amber-800 flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 class="text-xs sm:text-sm font-bold tracking-tight text-slate-900 truncate">SEGARA 3D CAD</h1>
+              <span id="badge-variant" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-700/15 text-emerald-800 border border-emerald-700/30">HYBRID 10 Wp</span>
+            </div>
+            <p class="text-[10px] sm:text-[11px] text-slate-500 truncate">Tim Yume Juara • UWKS • INCO X CRAFT 2026</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Tombol Unduh PNG untuk Proposal -->
+          <button id="btn-export-png" class="p-2 rounded-xl bg-stone-100 hover:bg-orange-700 active:bg-orange-700 hover:text-white active:text-white text-slate-700 border border-stone-300 transition" title="Unduh Gambar PNG Resolusi Tinggi">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+          </button>
+          <!-- Tombol Sembunyikan/Tampilkan Panel Kontrol -->
+          <button id="btn-toggle-panel" class="px-2.5 py-2 rounded-xl bg-orange-700 sm:bg-stone-100 hover:bg-stone-200 text-white sm:text-slate-700 border border-orange-700 sm:border-stone-300 text-xs font-semibold transition flex items-center gap-1" title="Buka/Tutup Panel Kontrol">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            <span>Kontrol</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Preset Tampilan Proposal (Gambar 4.1 - 4.4) -->
+      <div class="mt-2 pt-2 border-t border-stone-200">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500">Preset Proposal (Sub-bab 4.4)</span>
+          <span id="preset-active-label" class="text-[10px] font-semibold text-orange-700">Gbr 4.1 Isometrik</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1">
+          <button data-preset="4.1" class="preset-btn py-1.5 px-1.5 rounded-lg bg-orange-700 text-white text-[11px] font-semibold shadow-sm transition">
+            Gbr 4.1
+          </button>
+          <button data-preset="4.2" class="preset-btn py-1.5 px-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 text-[11px] font-semibold border border-stone-300 transition">
+            Gbr 4.2
+          </button>
+          <button data-preset="4.3" class="preset-btn py-1.5 px-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 text-[11px] font-semibold border border-stone-300 transition">
+            Gbr 4.3
+          </button>
+          <button data-preset="4.4" class="preset-btn py-1.5 px-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 text-[11px] font-semibold border border-stone-300 transition">
+            Gbr 4.4
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kartu Inspeksi Komponen (Bisa Dilipat di HP) -->
+    <div id="inspector-card" class="mt-1.5 sm:mt-2 bg-white/92 backdrop-blur-md border border-stone-300/90 rounded-2xl p-2.5 sm:p-3.5 shadow-lg pointer-events-auto transition-all duration-200">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-orange-700">Inspeksi</span>
+            <span id="insp-layer" class="hidden text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded bg-emerald-700/10 text-emerald-800 border border-emerald-700/25 font-medium">Lapisan</span>
+            <span id="insp-mat" class="hidden text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded bg-stone-200/80 text-slate-700 font-medium">Material</span>
+          </div>
+          <h2 id="insp-name" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 truncate">Ketuk komponen 3D untuk inspeksi</h2>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-clear-selection" class="hidden text-[10px] sm:text-[11px] text-slate-600 hover:text-slate-900 px-2 py-1 rounded-lg bg-stone-200/80 font-medium">Reset</button>
+          <button id="btn-collapse-insp" class="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-600 border border-stone-200" title="Lipat/Buka Detail Inspeksi">
+            <svg id="icon-insp-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="insp-body" class="mt-1">
+        <p id="insp-desc" class="text-[11px] text-slate-600 leading-relaxed line-clamp-2 sm:line-clamp-none">
+          Ketuk komponen (jaket sabut kelapa, 6 segmen gerabah, rangka bambu apus, 3 rak anyaman, talang 5 L & sumbu kapiler 3 sisi, atau sayuran) untuk melihat spesifikasi.
+        </p>
+        <div id="insp-dims-box" class="hidden mt-2 grid grid-cols-3 gap-1.5 bg-stone-100 p-1.5 sm:p-2 rounded-xl border border-stone-200 font-mono-num text-center">
+          <div>
+            <div class="text-[9px] sm:text-[10px] text-slate-500">Lebar (X)</div>
+            <div id="insp-dx" class="text-[11px] sm:text-xs font-bold text-slate-800">-</div>
+          </div>
+          <div>
+            <div class="text-[9px] sm:text-[10px] text-slate-500">Tinggi (Y)</div>
+            <div id="insp-dy" class="text-[11px] sm:text-xs font-bold text-slate-800">-</div>
+          </div>
+          <div>
+            <div class="text-[9px] sm:text-[10px] text-slate-500">Dalam (Z)</div>
+            <div id="insp-dz" class="text-[11px] sm:text-xs font-bold text-slate-800">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar Navigasi Bawah Tengah: Putar 360°, Geser (Pan), Zoom, Reset -->
+  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1rem)] pb-safe">
+    <div class="bg-white/95 backdrop-blur-md border border-stone-300 rounded-2xl p-1 sm:p-1.5 shadow-xl flex items-center gap-1 sm:gap-1.5">
+      <button id="btn-mode-orbit" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-orange-700 text-white text-xs font-semibold shadow-sm transition" title="Mode Putar 360° (1 jari / Klik-kiri)">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Putar</span>
+      </button>
+
+      <button id="btn-mode-pan" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition" title="Mode Geser Posisi (1 jari / Klik-kiri)">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12M3 12h18" />
+        </svg>
+        <span>Geser</span>
+      </button>
+
+      <div class="w-px h-6 bg-stone-300 mx-0.5"></div>
+
+      <button id="btn-zoom-in" class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 transition" title="Perbesar (Zoom In)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+        </svg>
+      </button>
+      <button id="btn-zoom-out" class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 transition" title="Perkecil (Zoom Out)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7" />
+        </svg>
+      </button>
+
+      <div class="w-px h-6 bg-stone-300 mx-0.5"></div>
+
+      <button id="btn-reset-view" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition" title="Reset Sudut Isometrik">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span class="hidden sm:inline">Reset</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Backdrop Gelap Khusus Mobile saat Laci Kontrol Terbuka -->
+  <div id="mobile-panel-backdrop" class="fixed inset-0 bg-slate-900/30 z-20 hidden sm:hidden backdrop-blur-[1px]"></div>
+
+  <!-- Panel Kontrol: Bottom-Sheet di Mobile (<640px) & Floating Sidebar di Desktop (>=640px) -->
+  <aside id="control-panel" class="hidden sm:flex fixed sm:absolute bottom-0 left-0 right-0 sm:bottom-auto sm:left-auto sm:top-3 sm:right-3 z-30 sm:z-20 w-full sm:w-80 max-h-[68dvh] sm:max-h-[calc(100dvh-5.2rem)] flex-col bg-white/96 sm:bg-white/92 backdrop-blur-md border-t sm:border border-stone-300/90 rounded-t-3xl sm:rounded-2xl shadow-2xl sm:shadow-xl overflow-hidden transition-all duration-200 pb-safe sm:pb-0">
+    <!-- Handle Bar Khusus Mobile -->
+    <div class="sm:hidden flex items-center justify-between px-4 pt-2.5 pb-1 bg-stone-100">
+      <div class="w-8"></div>
+      <div class="w-10 h-1.5 rounded-full bg-stone-300"></div>
+      <button id="btn-close-panel-mobile" class="text-xs font-bold text-slate-600 hover:text-slate-900 px-2 py-0.5 rounded-lg bg-stone-200/80">
+        Tutup
+      </button>
+    </div>
+
+    <!-- Tab Navigasi -->
+    <div class="grid grid-cols-3 p-1.5 bg-stone-100 border-b border-stone-200 shrink-0 gap-1">
+      <button id="tab-sim" class="py-1.5 px-2 rounded-xl text-[11px] font-bold bg-orange-700 text-white shadow-sm transition">
+        Simulasi
+      </button>
+      <button id="tab-param" class="py-1.5 px-2 rounded-xl text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">
+        Parametrik
+      </button>
+      <button id="tab-spec" class="py-1.5 px-2 rounded-xl text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">
+        Spec Proposal
+      </button>
+    </div>
+
+    <!-- Konten Scrollable -->
+    <div class="p-3.5 overflow-y-auto space-y-3">
+
+      <!-- TAB 1: SIMULASI & TAMPILAN -->
+      <div id="content-sim" class="space-y-3">
+        <!-- Pilihan Varian Desain -->
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Varian Produk (Sub-bab 4.2)</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-var-hybrid" class="py-2 px-2 rounded-xl bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              Hybrid (Surya 10 Wp)
+            </button>
+            <button id="btn-var-basic" class="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold border border-stone-300 transition">
+              Basic (Pasif)
+            </button>
+          </div>
+        </div>
+
+        <!-- Bukaan Pintu Anyaman -->
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-800">Bukaan Pintu Anyaman</span>
+            <span id="door-angle-val" class="text-xs font-mono-num font-bold text-orange-700">40°</span>
+          </div>
+          <input id="slider-door" type="range" min="0" max="105" step="1" value="40" class="w-full" />
+          <div class="grid grid-cols-2 gap-1.5 mt-2">
+            <button id="btn-door-close" class="py-1.5 px-2 rounded-lg bg-white hover:bg-stone-100 text-[11px] font-semibold text-slate-700 border border-stone-300 transition">
+              Tutup (0°)
+            </button>
+            <button id="btn-door-open" class="py-1.5 px-2 rounded-lg bg-orange-700/10 hover:bg-orange-700/20 text-[11px] font-semibold text-orange-800 border border-orange-700/30 transition">
+              Buka Lebar (105°)
+            </button>
+          </div>
+        </div>
+
+        <!-- Exploded View -->
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-800">Tampilan Terurai (Gbr 4.2)</span>
+            <span id="explode-val" class="text-xs font-mono-num font-bold text-emerald-700">0%</span>
+          </div>
+          <input id="slider-explode" type="range" min="0" max="100" step="1" value="0" class="w-full" />
+          <p class="text-[10px] text-slate-500 mt-1">Menguraikan 3 lapisan (sabut kelapa, 6 segmen gerabah, rangka & 3 rak bambu).</p>
+        </div>
+
+        <!-- Toggle Simulasi & Lapisan -->
+        <div class="space-y-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Simulasi & Lapisan Inspeksi</span>
+
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer hover:border-stone-300 transition">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Simulasi Aliran Air & Udara (Gbr 4.4)</div>
+              <div class="text-[10px] text-slate-500">Partikel rembesan air & sirkulasi udara sejuk</div>
+            </div>
+            <input id="toggle-flow" type="checkbox" checked class="w-4 h-4 accent-orange-700 rounded cursor-pointer shrink-0 ml-2" />
+          </label>
+
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer hover:border-stone-300 transition">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Mode X-Ray / Potongan (Gbr 4.3)</div>
+              <div class="text-[10px] text-slate-500">Transparansi 3 lapisan & celah udara 2 cm</div>
+            </div>
+            <input id="toggle-xray" type="checkbox" class="w-4 h-4 accent-orange-700 rounded cursor-pointer shrink-0 ml-2" />
+          </label>
+
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer hover:border-stone-300 transition">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Muatan Sayuran Daun (±8 kg)</div>
+              <div class="text-[10px] text-slate-500">Bayam, kangkung & sawi bebas kontak dinding</div>
+            </div>
+            <input id="toggle-veggies" type="checkbox" checked class="w-4 h-4 accent-orange-700 rounded cursor-pointer shrink-0 ml-2" />
+          </label>
+
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer hover:border-stone-300 transition">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Garis Dimensi (L × P × T)</div>
+              <div id="dim-label-sub" class="text-[10px] text-slate-500">Ukuran luar 40 × 45 × 80 cm</div>
+            </div>
+            <input id="toggle-dims" type="checkbox" checked class="w-4 h-4 accent-orange-700 rounded cursor-pointer shrink-0 ml-2" />
+          </label>
+
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer hover:border-stone-300 transition">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Putar Otomatis 360°</div>
+              <div class="text-[10px] text-slate-500">Turntable presentasi produk</div>
+            </div>
+            <input id="toggle-autorotate" type="checkbox" class="w-4 h-4 accent-orange-700 rounded cursor-pointer shrink-0 ml-2" />
+          </label>
+        </div>
+
+        <!-- Sudut Pandang Ortografis -->
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Tampilan Ortografis (Gbr 4.3)</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-view="iso" class="cam-btn py-2 px-2 rounded-lg bg-stone-100 hover:bg-orange-700 hover:text-white text-[11px] font-semibold text-slate-700 border border-stone-300 transition">Isometrik</button>
+            <button data-view="front" class="cam-btn py-2 px-2 rounded-lg bg-stone-100 hover:bg-orange-700 hover:text-white text-[11px] font-semibold text-slate-700 border border-stone-300 transition">Depan</button>
+            <button data-view="back" class="cam-btn py-2 px-2 rounded-lg bg-stone-100 hover:bg-orange-700 hover:text-white text-[11px] font-semibold text-slate-700 border border-stone-300 transition">Belakang</button>
+            <button data-view="left" class="cam-btn py-2 px-2 rounded-lg bg-stone-100 hover:bg-orange-700 hover:text-white text-[11px] font-semibold text-slate-700 border border-stone-300 transition">Samping Kiri</button>
+            <button data-view="right" class="cam-btn py-2 px-2 rounded-lg bg-stone-100 hover:bg-orange-700 hover:text-white text-[11px] font-semibold text-slate-700 border border-stone-300 transition">Samping Kanan</button>
+            <button data-view="top" class="cam-btn py-2 px-2 rounded-lg bg-stone-100 hover:bg-orange-700 hover:text-white text-[11px] font-semibold text-slate-700 border border-stone-300 transition">Tampak Atas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PARAMETRIK (CM) -->
+      <div id="content-param" class="hidden space-y-2.5">
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-700 font-semibold">Lebar Luar (L / X)</span>
+            <span id="val-L" class="font-mono-num text-orange-700 font-bold">40.0 cm</span>
+          </div>
+          <input id="param-L" type="range" min="30" max="60" step="1" value="40" class="w-full" />
+        </div>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-700 font-semibold">Kedalaman (P / Z)</span>
+            <span id="val-P" class="font-mono-num text-orange-700 font-bold">45.0 cm</span>
+          </div>
+          <input id="param-P" type="range" min="35" max="65" step="1" value="45" class="w-full" />
+        </div>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-700 font-semibold">Tinggi Total (T / Y)</span>
+            <span id="val-T" class="font-mono-num text-orange-700 font-bold">80.0 cm</span>
+          </div>
+          <input id="param-T" type="range" min="60" max="100" step="1" value="80" class="w-full" />
+        </div>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-700 font-semibold">Tebal Dinding Gerabah (WALL)</span>
+            <span id="val-WALL" class="font-mono-num text-orange-700 font-bold">2.0 cm</span>
+          </div>
+          <input id="param-WALL" type="range" min="1.5" max="3.5" step="0.5" value="2.0" class="w-full" />
+        </div>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-700 font-semibold">Jumlah Rak Bambu (N_RACK)</span>
+            <span id="val-NRACK" class="font-mono-num text-orange-700 font-bold">3 rak</span>
+          </div>
+          <input id="param-NRACK" type="range" min="2" max="5" step="1" value="3" class="w-full" />
+        </div>
+
+        <!-- Kalkulasi Otomatis Rekayasa -->
+        <div class="bg-emerald-950/5 border border-emerald-700/25 rounded-xl p-2.5 space-y-1 text-[11px] font-mono-num">
+          <div class="text-[10px] font-sans font-bold uppercase tracking-wider text-emerald-800 mb-1">Kalkulasi Teknis Otomatis</div>
+          <div class="flex justify-between"><span class="text-slate-600">Ruang Simpan Bersih:</span><span id="calc-vol" class="font-bold text-slate-900">85.1 L</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Luas Jaket Sabut:</span><span id="calc-coir" class="font-bold text-slate-900">1.04 m²</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Bobot Kosong Est.:</span><span id="calc-empty" class="font-bold text-slate-900">40.0 kg</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Bobot Penuh (+Air+Sayur):</span><span id="calc-full" class="font-bold text-slate-900">53.0 kg</span></div>
+        </div>
+
+        <button id="btn-reset-params" class="w-full py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-xs font-bold text-slate-800 transition">
+          Reset Parameter Proposal (40×45×80 cm)
+        </button>
+      </div>
+
+      <!-- TAB 3: RINGKASAN SPESIFIKASI PROPOSAL -->
+      <div id="content-spec" class="hidden space-y-2.5 text-xs">
+        <div class="bg-orange-50/80 border border-orange-200 rounded-xl p-2.5">
+          <div class="font-bold text-orange-900 text-xs">SEGARA — Kabinet Pendingin Evaporatif</div>
+          <p class="text-[11px] text-orange-800/90 mt-0.5 leading-relaxed">
+            Pendingin pasif–hibrida berbasis gerabah porus, serat sabut kelapa, dan bambu apus tanpa refrigeran sintetis (Nol GWP & Nol ODP) untuk pedagang sayur pasar tradisional.
+          </p>
+        </div>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 space-y-1.5 text-[11px]">
+          <div class="font-bold text-slate-800">Konstruksi 3 Lapisan & Distribusi Air</div>
+          <div class="flex justify-between border-b border-stone-200 pb-1">
+            <span class="text-slate-500">Lapisan Luar:</span>
+            <span class="font-semibold text-slate-800 text-right">Jaket Sabut Kelapa (±1,2 m²) + 3 Tali</span>
+          </div>
+          <div class="flex justify-between border-b border-stone-200 pb-1">
+            <span class="text-slate-500">Lapisan Tengah:</span>
+            <span class="font-semibold text-slate-800 text-right">6 Segmen Gerabah Porus (2 cm)</span>
+          </div>
+          <div class="flex justify-between border-b border-stone-200 pb-1">
+            <span class="text-slate-500">Lapisan Dalam:</span>
+            <span class="font-semibold text-slate-800 text-right">6 Batang Bambu Apus + 3 Rak (GAP 2 cm)</span>
+          </div>
+          <div class="flex justify-between border-b border-stone-200 pb-1">
+            <span class="text-slate-500">Distribusi Air 3 Sisi:</span>
+            <span class="font-semibold text-slate-800 text-right">Talang 5 L + Sumbu Kapiler Langsung</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Lubang Airflow Kipas:</span>
+            <span class="font-semibold text-slate-800 text-right">Cutout Ø 7,6 cm + Shroud Anti-Rembes</span>
+          </div>
+        </div>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 space-y-1.5 text-[11px]">
+          <div class="font-bold text-slate-800">Target Kinerja & Ekonomi (Tabel 2.1 & 4.3)</div>
+          <div class="flex justify-between"><span class="text-slate-500">Penurunan Suhu (ΔT):</span><span class="font-mono-num font-bold text-emerald-700">1,5 – 2,5 °C</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Kelembaban Relatif (RH):</span><span class="font-mono-num font-bold text-emerald-700">≥ 85 – 90%</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Konsumsi Air Harian:</span><span class="font-mono-num font-bold text-slate-800">2 – 4 L/hari (Talang 5 L)</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Kapasitas Muat:</span><span class="font-mono-num font-bold text-slate-800">± 8 kg sayuran daun</span></div>
+          <div class="flex justify-between pt-1 border-t border-stone-200"><span class="text-slate-500">HPP / Harga Basic:</span><span class="font-mono-num font-bold text-slate-800">Rp 486 rb / Rp 649 rb</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">HPP / Harga Hybrid:</span><span class="font-mono-num font-bold text-orange-700">Rp 696 rb / Rp 949 rb</span></div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Tooltip Melayang (Desktop) -->
+  <div id="hover-tooltip" class="fixed z-30 pointer-events-none hidden px-2.5 py-1.5 rounded-lg bg-slate-900/95 border border-orange-500/60 text-xs font-medium text-white shadow-lg"></div>
+
+  <!-- Notifikasi Ekspor Gambar -->
+  <div id="toast-msg" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-40 hidden px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl border border-slate-700 whitespace-nowrap"></div>
+
+  <!-- Three.js & OrbitControls via CDN r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    /**
+- ============================================================================
+- SEGARA 3D CAD STUDIO — PROPOSAL INCO X CRAFT 2026 (MOBILE + DESKTOP READY)
+- Skala 1 unit = 1 cm
+- - Sumbu X = Lebar (L = 40.0 cm)
+- - Sumbu Y = Tinggi (T = 80.0 cm)
+- - Sumbu Z = Kedalaman (P = 45.0 cm; Depan pintu = +P/2, Belakang = -P/2)
+- ============================================================================
+     */
+
+    const state = {
+      VARIANT: "hybrid",          // "hybrid" atau "basic"
+      L: 40.0,                    // Lebar luar (X)
+      P: 45.0,                    // Kedalaman luar (Z)
+      T: 80.0,                    // Tinggi luar (Y)
+      WALL: 2.0,                  // Tebal dinding gerabah porus (cm)
+      COIR_T: 1.2,                // Tebal jaket serat sabut kelapa (cm)
+      N_RACK: 3,                  // Jumlah rak anyaman bambu
+      BASE: 2.0,                  // Tebal alas (cm)
+      ROOF: 2.0,                  // Tebal tutup atas (cm)
+      GAP: 2.0,                   // Celah udara rak ke dinding gerabah (cm)
+      RACK_T: 1.0,                // Tebal rak bambu (cm)
+      TALANG: [36.0, 12.0, 11.5], // [lebar_x, dalam_z, tinggi_y] ~5 L
+      DOOR_T: 1.5,                // Tebal pintu anyaman bambu (cm)
+      FAN: [8.0, 8.0, 2.5],       // [lebar_x, tinggi_y, tebal_z] Kipas DC 12V 5W
+      PANEL: [34.0, 30.0, 0.8],   // [lebar_x, dalam_z, tebal_y] Panel Surya 10 Wp
+      doorAngleDeg: 40,           // Sudut bukaan pintu (0..105 derajat)
+      explodeFactor: 0.0,         // 0.0 .. 1.0 (Gambar 4.2 Exploded View)
+      xray: false,                // Mode X-Ray / Potongan 3 Lapisan (Gambar 4.3)
+      showFlow: true,             // Simulasi Aliran Air & Udara (Gambar 4.4)
+      showVeggies: true,          // Muatan Sayuran Daun (±8 kg)
+      showDimensions: true,       // Garis Ukur Dimensi (Gambar 4.1)
+      autoRotate: false,
+      navMode: "orbit",           // "orbit" atau "pan"
+      inspCollapsed: false
+    };
+
+    let scene, camera, renderer, controls;
+    let cabinetGroup, dimensionGroup, doorPivotGroup, fanBladesGroup, flowGroup;
+    let waterParticles = [];
+    let airParticles = [];
+    let interactiveMeshes = [];
+    let explodableEntries = [];
+    let selectedMesh = null;
+    let hoveredMesh = null;
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function isMobileViewport() {
+      return window.innerWidth < 640;
+    }
+
+    // ============================================================================
+    // TEKSTUR PROSEDURAL HTML5 CANVAS (Gerabah, Bambu, Sabut Kelapa, Surya, LCD)
+    // ============================================================================
+    function createTerracottaTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#b95a38';
+      ctx.fillRect(0, 0, 512, 512);
+
+      for (let i = 0; i < 7500; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const r = Math.random() * 2.1 + 0.35;
+        const shade = Math.random();
+        if (shade < 0.45) {
+          ctx.fillStyle = 'rgba(68, 28, 14, 0.25)';
+        } else if (shade < 0.82) {
+          ctx.fillStyle = 'rgba(218, 128, 88, 0.20)';
+        } else {
+          ctx.fillStyle = 'rgba(130, 58, 34, 0.28)';
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      return tex;
+    }
+
+    function createCoirTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#7c4d25';
+      ctx.fillRect(0, 0, 512, 512);
+
+      for (let i = 0; i < 4200; i++) {
+        const x1 = Math.random() * 512;
+        const y1 = Math.random() * 512;
+        const len = 14 + Math.random() * 28;
+        const ang = (Math.random() - 0.5) * Math.PI * 1.4;
+        const x2 = x1 + Math.cos(ang) * len;
+        const y2 = y1 + Math.sin(ang) * len;
+
+        const r = Math.random();
+        if (r < 0.35) ctx.strokeStyle = 'rgba(54, 30, 12, 0.55)';
+        else if (r < 0.72) ctx.strokeStyle = 'rgba(156, 104, 54, 0.50)';
+        else ctx.strokeStyle = 'rgba(186, 134, 78, 0.42)';
+
+        ctx.lineWidth = 0.8 + Math.random() * 1.3;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo((x1 + x2) / 2 + (Math.random() - 0.5) * 6, (y1 + y2) / 2 + (Math.random() - 0.5) * 6, x2, y2);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 3);
+      return tex;
+    }
+
+    function createBambooWeaveTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#a87d44';
+      ctx.fillRect(0, 0, 512, 512);
+
+      const step = 32;
+      for (let y = 0; y < 512; y += step) {
+        for (let x = 0; x < 512; x += step) {
+          const isHoriz = ((x / step) + (y / step)) % 2 === 0;
+          ctx.save();
+          ctx.translate(x, y);
+          if (isHoriz) {
+            const g = ctx.createLinearGradient(0, 0, 0, step);
+            g.addColorStop(0, '#785324');
+            g.addColorStop(0.28, '#d6aa6c');
+            g.addColorStop(0.75, '#c29152');
+            g.addColorStop(1, '#6b471d');
+            ctx.fillStyle = g;
+            ctx.fillRect(1, 1, step - 2, step - 2);
+          } else {
+            const g = ctx.createLinearGradient(0, 0, step, 0);
+            g.addColorStop(0, '#6e4a1e');
+            g.addColorStop(0.28, '#cfa162');
+            g.addColorStop(0.75, '#bc8b4b');
+            g.addColorStop(1, '#613f17');
+            ctx.fillStyle = g;
+            ctx.fillRect(1, 1, step - 2, step - 2);
+          }
+          ctx.restore();
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 5);
+      return tex;
+    }
+
+    function createSolarPanelTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#0e2244';
+      ctx.fillRect(0, 0, 512, 512);
+
+      const cols = 4, rows = 6;
+      const cw = 512 / cols, ch = 512 / rows;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = c * cw + 4, y = r * ch + 4;
+          const w = cw - 8, h = ch - 8;
+          const g = ctx.createLinearGradient(x, y, x + w, y + h);
+          g.addColorStop(0, '#16376b');
+          g.addColorStop(0.5, '#1e4a8c');
+          g.addColorStop(1, '#112a54');
+          ctx.fillStyle = g;
+          ctx.fillRect(x, y, w, h);
+
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x + w * 0.33, y); ctx.lineTo(x + w * 0.33, y + h);
+          ctx.moveTo(x + w * 0.66, y); ctx.lineTo(x + w * 0.66, y + h);
+          ctx.stroke();
+        }
+      }
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function createLcdTexture(isHybrid) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 160;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 256, 160);
+
+      ctx.fillStyle = '#cbd5c0';
+      ctx.fillRect(16, 16, 224, 128);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(16, 16, 224, 128);
+
+      const tempText = isHybrid ? "26.7°C" : "27.3°C";
+      const rhText = isHybrid ? "RH 91%" : "RH 86%";
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 44px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(tempText, 128, 72);
+
+      ctx.font = 'bold 34px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#1e3a2f';
+      ctx.fillText(rhText, 128, 124);
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    let textures = {};
+    function initTextures() {
+      textures.terracotta = createTerracottaTexture();
+      textures.coir = createCoirTexture();
+      textures.bamboo = createBambooWeaveTexture();
+      textures.solar = createSolarPanelTexture();
+      textures.lcdHybrid = createLcdTexture(true);
+      textures.lcdBasic = createLcdTexture(false);
+    }
+
+    function createMaterials() {
+      const xr = state.xray;
+      return {
+        terracotta: new THREE.MeshStandardMaterial({
+          map: textures.terracotta,
+          roughness: 0.86,
+          metalness: 0.03,
+          transparent: xr,
+          opacity: xr ? 0.32 : 1.0,
+          depthWrite: !xr
+        }),
+        terracottaStruct: new THREE.MeshStandardMaterial({
+          color: 0x733622,
+          roughness: 0.8,
+          metalness: 0.06,
+          transparent: xr,
+          opacity: xr ? 0.45 : 1.0
+        }),
+        coir: new THREE.MeshStandardMaterial({
+          map: textures.coir,
+          roughness: 0.95,
+          metalness: 0.0,
+          transparent: xr,
+          opacity: xr ? 0.20 : 1.0,
+          depthWrite: !xr
+        }),
+        coirRope: new THREE.MeshStandardMaterial({
+          color: 0x4a2c11,
+          roughness: 0.9,
+          transparent: xr,
+          opacity: xr ? 0.35 : 1.0
+        }),
+        bambooPole: new THREE.MeshStandardMaterial({
+          color: 0xb98d4c,
+          roughness: 0.55,
+          metalness: 0.05
+        }),
+        bambooWeave: new THREE.MeshStandardMaterial({
+          map: textures.bamboo,
+          roughness: 0.68,
+          metalness: 0.04
+        }),
+        bambooSlat: new THREE.MeshStandardMaterial({
+          color: 0xc99a5b,
+          roughness: 0.58,
+          metalness: 0.04
+        }),
+        bambooFrame: new THREE.MeshStandardMaterial({
+          color: 0x7a5124,
+          roughness: 0.65,
+          metalness: 0.05
+        }),
+        trayPlastic: new THREE.MeshStandardMaterial({
+          color: 0x475569,
+          roughness: 0.4,
+          metalness: 0.3
+        }),
+        talangClay: new THREE.MeshStandardMaterial({
+          color: 0x9c482b,
+          roughness: 0.72,
+          metalness: 0.05,
+          transparent: true,
+          opacity: xr ? 0.55 : 0.92
+        }),
+        water: new THREE.MeshPhysicalMaterial({
+          color: 0x0284c7,
+          roughness: 0.08,
+          metalness: 0.0,
+          transparent: true,
+          opacity: 0.72
+        }),
+        wickRope: new THREE.MeshStandardMaterial({
+          color: 0xf5efe6,
+          roughness: 0.9,
+          metalness: 0.0
+        }),
+        shroudPVC: new THREE.MeshStandardMaterial({
+          color: 0x334155,
+          roughness: 0.42,
+          metalness: 0.35
+        }),
+        clothHinge: new THREE.MeshStandardMaterial({
+          color: 0x3f6212,
+          roughness: 0.85
+        }),
+        fanHousing: new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          roughness: 0.42,
+          metalness: 0.25
+        }),
+        solarTop: new THREE.MeshStandardMaterial({
+          map: textures.solar,
+          roughness: 0.22,
+          metalness: 0.35
+        }),
+        aluminum: new THREE.MeshStandardMaterial({
+          color: 0xcbd5e1,
+          roughness: 0.28,
+          metalness: 0.82
+        }),
+        lcdScreen: new THREE.MeshStandardMaterial({
+          map: state.VARIANT === "hybrid" ? textures.lcdHybrid : textures.lcdBasic,
+          roughness: 0.25
+        }),
+        leafDark: new THREE.MeshStandardMaterial({
+          color: 0x15803d,
+          roughness: 0.65,
+          side: THREE.DoubleSide
+        }),
+        leafLight: new THREE.MeshStandardMaterial({
+          color: 0x22c55e,
+          roughness: 0.6,
+          side: THREE.DoubleSide
+        })
+      };
+    }
+
+    function registerExplodable(obj, offsetDir) {
+      explodableEntries.push({
+        obj: obj,
+        basePos: obj.position.clone(),
+        offsetDir: offsetDir
+      });
+    }
+
+    function applyExplodeView() {
+      const f = state.explodeFactor;
+      explodableEntries.forEach(({ obj, basePos, offsetDir }) => {
+        obj.position.set(
+          basePos.x + offsetDir.x * f,
+          basePos.y + offsetDir.y * f,
+          basePos.z + offsetDir.z * f
+        );
+      });
+    }
+
+    function makeBox(parent, meta, x0, y0, z0_f, x1, y1, z1_f, material, explodeVec = null, addEdges = true) {
+      const dx = Math.max(0.05, Math.abs(x1 - x0));
+      const dy = Math.max(0.05, Math.abs(y1 - y0));
+      const dz = Math.max(0.05, Math.abs(z1_f - z0_f));
+
+      const cx = (x0 + x1) / 2.0 - state.L / 2.0;
+      const cy = (y0 + y1) / 2.0;
+      const cz = state.P / 2.0 - (z0_f + z1_f) / 2.0;
+
+      const geom = new THREE.BoxGeometry(dx, dy, dz);
+      const mesh = new THREE.Mesh(geom, material);
+      mesh.position.set(cx, cy, cz);
+      mesh.castShadow = !state.xray && addEdges;
+      mesh.receiveShadow = true;
+
+      mesh.userData = {
+        name: meta.name,
+        layerLabel: meta.layerLabel,
+        matLabel: meta.matLabel,
+        desc: meta.desc,
+        dx: dx.toFixed(1),
+        dy: dy.toFixed(1),
+        dz: dz.toFixed(1)
+      };
+
+      if (addEdges) {
+        const edgeMat = new THREE.LineBasicMaterial({
+          color: 0x1c1917,
+          transparent: true,
+          opacity: state.xray ? 0.35 : 0.22
+        });
+        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom), edgeMat));
+      }
+
+      parent.add(mesh);
+      interactiveMeshes.push(mesh);
+      if (explodeVec) {
+        registerExplodable(mesh, explodeVec);
+      }
+      return mesh;
+    }
+
+    function createWallWithCircularHole(width, height, depth, holeLocalX, holeLocalY, holeRadius, material) {
+      const shape = new THREE.Shape();
+      shape.moveTo(-width / 2, -height / 2);
+      shape.lineTo(width / 2, -height / 2);
+      shape.lineTo(width / 2, height / 2);
+      shape.lineTo(-width / 2, height / 2);
+      shape.closePath();
+
+      const maxR = Math.min(width / 2 - 0.6, height / 2 - 0.6);
+      const safeR = Math.max(1.0, Math.min(holeRadius, maxR));
+      const holePath = new THREE.Path();
+      holePath.absarc(holeLocalX, holeLocalY, safeR, 0, Math.PI * 2, true);
+      shape.holes.push(holePath);
+
+      const geom = new THREE.ExtrudeGeometry(shape, {
+        depth: depth,
+        bevelEnabled: false,
+        curveSegments: 32
+      });
+      geom.translate(0, 0, -depth / 2);
+
+      const pos = geom.attributes.position;
+      const norm = geom.attributes.normal;
+      const uv = geom.attributes.uv;
+      for (let i = 0; i < pos.count; i++) {
+        const nx = Math.abs(norm.getX(i));
+        const ny = Math.abs(norm.getY(i));
+        const nz = Math.abs(norm.getZ(i));
+        const vx = pos.getX(i);
+        const vy = pos.getY(i);
+        const vz = pos.getZ(i);
+        if (nz >= nx && nz >= ny) {
+          uv.setXY(i, (vx + width / 2) / width, (vy + height / 2) / height);
+        } else if (nx > ny) {
+          uv.setXY(i, (vz + depth / 2) / depth, (vy + height / 2) / height);
+        } else {
+          uv.setXY(i, (vx + width / 2) / width, (vz + depth / 2) / depth);
+        }
+      }
+      uv.needsUpdate = true;
+
+      return new THREE.Mesh(geom, material);
+    }
+
+    function createCurvedWick(points, radius, material) {
+      const curve = new THREE.CatmullRomCurve3(points);
+      const geom = new THREE.TubeGeometry(curve, 20, radius, 8, false);
+      return new THREE.Mesh(geom, material);
+    }
+
+    function rebuildModel() {
+      if (cabinetGroup) scene.remove(cabinetGroup);
+      if (dimensionGroup) scene.remove(dimensionGroup);
+      if (flowGroup) scene.remove(flowGroup);
+
+      interactiveMeshes = [];
+      explodableEntries = [];
+      waterParticles = [];
+      airParticles = [];
+      selectedMesh = null;
+      hoveredMesh = null;
+      updateInspectorCard(null);
+
+      cabinetGroup = new THREE.Group();
+      scene.add(cabinetGroup);
+
+      const mats = createMaterials();
+      const { L, P, T, WALL, COIR_T, N_RACK, BASE, ROOF, GAP, RACK_T, TALANG, DOOR_T, FAN, PANEL, VARIANT } = state;
+
+      const zt = T - ROOF;
+      const zm = (BASE + zt) / 2.0;
+
+      const fanBottomY = Math.min(51.0, zt - FAN[1] - 2.0);
+      const fanCenterY = fanBottomY + FAN[1] / 2.0;
+      const holeRadius = Math.min(3.8, (FAN[0] - 0.4) / 2.0);
+
+      // 1. ALAS & TUTUP ATAS
+      makeBox(
+        cabinetGroup,
+        { name: "Alas_Kabinet", layerLabel: "Struktur Utama", matLabel: "Terakota & Bingkai Kayu", desc: "Pelat dasar (40 × 2 × 45 cm) penopang seluruh beban 6 segmen dinding gerabah, nampan dasar, dan rangka bambu." },
+        0, 0, 0, L, BASE, P,
+        mats.terracottaStruct,
+        new THREE.Vector3(0, -6, 0)
+      );
+
+      makeBox(
+        cabinetGroup,
+        { name: "Tutup_Atas", layerLabel: "Struktur Utama", matLabel: "Terakota & Bingkai Kayu", desc: "Penutup atas kabinet (40 × 2 × 45 cm) dengan sambungan bingkai kayu/bambu dan dudukan Panel Surya 10 Wp." },
+        0, zt, 0, L, T, P,
+        mats.terracottaStruct,
+        new THREE.Vector3(0, 14, 0)
+      );
+
+      // 2. LAPISAN TENGAH: 6 SEGMEN DINDING GERABAH PORUS
+      const sideWalls = [
+        ["Dinding_Kiri",  0,        WALL, 0, P, "Segmen gerabah porus sisi kiri (±4,5 kg/segmen) yang dibasahi langsung oleh sumbu kapiler dari sisi kiri Talang 5 L.", new THREE.Vector3(-12, 0, 0)],
+        ["Dinding_Kanan", L - WALL, L,    0, P, "Segmen gerabah porus sisi kanan (±4,5 kg/segmen) yang dibasahi langsung oleh sumbu kapiler dari sisi kanan Talang 5 L.", new THREE.Vector3(12, 0, 0)]
+      ];
+
+      sideWalls.forEach(([nm, x0, x1, y0_f, y1_f, desc, expVec]) => {
+        makeBox(
+          cabinetGroup,
+          { name: `${nm}_Bawah`, layerLabel: "Lapisan Tengah (Gerabah)", matLabel: "Gerabah Porus Tanpa Glasir", desc: `${desc} (Segmen 1/2 Bawah)` },
+          x0, BASE, y0_f, x1, zm, y1_f,
+          mats.terracotta,
+          expVec.clone().add(new THREE.Vector3(0, -1.5, 0))
+        );
+        makeBox(
+          cabinetGroup,
+          { name: `${nm}_Atas`, layerLabel: "Lapisan Tengah (Gerabah)", matLabel: "Gerabah Porus Tanpa Glasir", desc: `${desc} (Segmen 2/2 Atas)` },
+          x0, zm, y0_f, x1, zt, y1_f,
+          mats.terracotta,
+          expVec.clone().add(new THREE.Vector3(0, 1.8, 0))
+        );
+      });
+
+      makeBox(
+        cabinetGroup,
+        { name: "Dinding_Belakang_Bawah", layerLabel: "Lapisan Tengah (Gerabah)", matLabel: "Gerabah Porus Tanpa Glasir", desc: "Segmen bawah gerabah porus sisi belakang (±4,5 kg) yang menyerap air rembesan kapiler dari bagian atas." },
+        WALL, BASE, P - WALL, L - WALL, zm, P,
+        mats.terracotta,
+        new THREE.Vector3(0, -1.5, -12)
+      );
+
+      const backTopW = L - 2 * WALL;
+      const backTopH = zt - zm;
+      const backTopCenterY = zm + backTopH / 2.0;
+      const backTopCz = P / 2.0 - (P - WALL / 2.0);
+      const holeRelY = fanCenterY - backTopCenterY;
+
+      const backTopMesh = createWallWithCircularHole(
+        backTopW, backTopH, WALL,
+        0, holeRelY, holeRadius,
+        mats.terracotta
+      );
+      backTopMesh.position.set(0, backTopCenterY, backTopCz);
+      backTopMesh.castShadow = !state.xray;
+      backTopMesh.receiveShadow = true;
+      backTopMesh.userData = {
+        name: "Dinding_Belakang_Atas",
+        layerLabel: "Lapisan Tengah (Gerabah)",
+        matLabel: "Gerabah Porus + Cutout Ø 7,6 cm",
+        desc: "Segmen atas dinding belakang dengan lubang tembus Ø 7,6 cm di pusat ketinggian Z = 55 cm agar aliran udara kipas langsung masuk mendinginkan ruang simpan.",
+        dx: backTopW.toFixed(1),
+        dy: backTopH.toFixed(1),
+        dz: WALL.toFixed(1)
+      };
+      backTopMesh.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(backTopMesh.geometry, 25),
+        new THREE.LineBasicMaterial({ color: 0x1c1917, transparent: true, opacity: state.xray ? 0.35 : 0.24 })
+      ));
+      cabinetGroup.add(backTopMesh);
+      interactiveMeshes.push(backTopMesh);
+      registerExplodable(backTopMesh, new THREE.Vector3(0, 1.8, -12));
+
+      // Shroud Pelindung Rembesan Air
+      const shroudLen = WALL + COIR_T + 0.6;
+      const shroudGroup = new THREE.Group();
+      shroudGroup.position.set(0, fanCenterY, -P / 2.0 - COIR_T / 2.0 + WALL / 2.0);
+
+      const shroudTube = new THREE.Mesh(
+        new THREE.CylinderGeometry(holeRadius, holeRadius, shroudLen, 28, 1, true),
+        new THREE.MeshStandardMaterial({
+          color: 0x334155,
+          roughness: 0.4,
+          metalness: 0.35,
+          side: THREE.DoubleSide
+        })
+      );
+      shroudTube.rotation.x = Math.PI / 2;
+      shroudGroup.add(shroudTube);
+
+      const flangeOuter = new THREE.Mesh(
+        new THREE.RingGeometry(holeRadius - 0.15, holeRadius + 0.55, 28),
+        mats.shroudPVC
+      );
+      flangeOuter.position.z = -shroudLen / 2.0;
+      flangeOuter.rotation.y = Math.PI;
+      const flangeInner = new THREE.Mesh(
+        new THREE.RingGeometry(holeRadius - 0.15, holeRadius + 0.55, 28),
+        mats.shroudPVC
+      );
+      flangeInner.position.z = shroudLen / 2.0;
+      shroudGroup.add(flangeOuter, flangeInner);
+
+      const shroudHit = new THREE.Mesh(
+        new THREE.CylinderGeometry(holeRadius + 0.4, holeRadius + 0.4, shroudLen + 0.4, 16),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      shroudHit.rotation.x = Math.PI / 2;
+      shroudHit.userData = {
+        name: "Lubang_Airflow_Kipas",
+        layerLabel: "Saluran Udara & Anti-Rembes",
+        matLabel: "Cutout Ø 7,6 cm + Selongsong Shroud",
+        desc: "Lubang saluran udara tembus (Ø 7,6 cm) di Z = 51–59 cm dilengkapi selongsong pelindung agar rembesan air dari dinding gerabah dan sabut tidak masuk ke motor kipas.",
+        dx: (holeRadius * 2).toFixed(1),
+        dy: (holeRadius * 2).toFixed(1),
+        dz: shroudLen.toFixed(1)
+      };
+      shroudGroup.add(shroudHit);
+      interactiveMeshes.push(shroudHit);
+      cabinetGroup.add(shroudGroup);
+      registerExplodable(shroudGroup, new THREE.Vector3(0, 0, -20));
+
+      // 3. LAPISAN LUAR: JAKET SERAT SABUT KELAPA + 3 SABUK TALI SABUT
+      const coirH = zt - BASE;
+      makeBox(
+        cabinetGroup,
+        { name: "Jaket_Sabut_Kiri", layerLabel: "Lapisan Luar (Sabut Kelapa)", matLabel: "Matras Serat Sabut Kelapa (1,2 cm)", desc: "Lapisan luar sabut kelapa sisi kiri (bagian dari total ±1,2 m²) yang menyimpan cadangan air rembesan kapiler dan memperluas permukaan penguapan." },
+        -COIR_T, BASE, 0, 0, zt, P,
+        mats.coir,
+        new THREE.Vector3(-22, 0, 0)
+      );
+
+      makeBox(
+        cabinetGroup,
+        { name: "Jaket_Sabut_Kanan", layerLabel: "Lapisan Luar (Sabut Kelapa)", matLabel: "Matras Serat Sabut Kelapa (1,2 cm)", desc: "Lapisan luar sabut kelapa sisi kanan yang menyimpan cadangan air rembesan kapiler dan memperluas permukaan penguapan." },
+        L, BASE, 0, L + COIR_T, zt, P,
+        mats.coir,
+        new THREE.Vector3(22, 0, 0)
+      );
+
+      const coirBackW = L + 2 * COIR_T;
+      const coirBackCenterY = BASE + coirH / 2.0;
+      const coirBackCz = -P / 2.0 - COIR_T / 2.0;
+      const coirBackMesh = createWallWithCircularHole(
+        coirBackW, coirH, COIR_T,
+        0, fanCenterY - coirBackCenterY, holeRadius,
+        mats.coir
+      );
+      coirBackMesh.position.set(0, coirBackCenterY, coirBackCz);
+      coirBackMesh.castShadow = !state.xray;
+      coirBackMesh.receiveShadow = true;
+      coirBackMesh.userData = {
+        name: "Jaket_Sabut_Belakang",
+        layerLabel: "Lapisan Luar (Sabut Kelapa)",
+        matLabel: "Matras Serat Sabut Kelapa + Cutout Ø 7,6 cm",
+        desc: "Lapisan luar sabut kelapa sisi belakang dengan lubang sirkular Ø 7,6 cm untuk jalur isap udara kipas 12 V serta motif serat seragam.",
+        dx: coirBackW.toFixed(1),
+        dy: coirH.toFixed(1),
+        dz: COIR_T.toFixed(1)
+      };
+      coirBackMesh.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(coirBackMesh.geometry, 25),
+        new THREE.LineBasicMaterial({ color: 0x3b230d, transparent: true, opacity: state.xray ? 0.30 : 0.20 })
+      ));
+      cabinetGroup.add(coirBackMesh);
+      interactiveMeshes.push(coirBackMesh);
+      registerExplodable(coirBackMesh, new THREE.Vector3(0, 0, -22));
+
+      const ropeT = 0.55;
+      [0.20, 0.50, 0.80].forEach((ratio, idx) => {
+        const ry = BASE + coirH * ratio;
+        const strapGroup = new THREE.Group();
+
+        const strapLeft = new THREE.Mesh(
+          new THREE.BoxGeometry(ropeT, 0.8, P + COIR_T + ropeT),
+          mats.coirRope
+        );
+        strapLeft.position.set(-L / 2.0 - COIR_T - ropeT / 2.0, ry, -COIR_T / 2.0);
+
+        const strapRight = new THREE.Mesh(
+          new THREE.BoxGeometry(ropeT, 0.8, P + COIR_T + ropeT),
+          mats.coirRope
+        );
+        strapRight.position.set(L / 2.0 + COIR_T + ropeT / 2.0, ry, -COIR_T / 2.0);
+
+        const strapBack = new THREE.Mesh(
+          new THREE.BoxGeometry(L + 2 * COIR_T + 2 * ropeT, 0.8, ropeT),
+          mats.coirRope
+        );
+        strapBack.position.set(0, ry, -P / 2.0 - COIR_T - ropeT / 2.0);
+
+        strapGroup.add(strapLeft, strapRight, strapBack);
+
+        const strapHit = new THREE.Mesh(
+          new THREE.BoxGeometry(L + 2 * COIR_T + 2 * ropeT, 1.2, ropeT + 0.4),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        strapHit.position.set(0, ry, -P / 2.0 - COIR_T - ropeT / 2.0);
+        strapHit.userData = {
+          name: `Tali_Pengikat_Sabut_${idx + 1}`,
+          layerLabel: "Lapisan Luar (Sabut Kelapa)",
+          matLabel: "Tali Pintal Sabut Kelapa",
+          desc: `Sabuk tali sabut kelapa ke-${idx + 1} yang mengikat jaket sabut kelapa agar menempel rapat ke dinding gerabah porus (mudah dilepas saat perawatan/penggantian).`,
+          dx: (L + 2 * COIR_T).toFixed(1),
+          dy: "0.8",
+          dz: (P + COIR_T).toFixed(1)
+        };
+        strapGroup.add(strapHit);
+        interactiveMeshes.push(strapHit);
+
+        cabinetGroup.add(strapGroup);
+        registerExplodable(strapGroup, new THREE.Vector3(0, 0, -25));
+      });
+
+      // 4. LAPISAN DALAM: RANGKA 6 BATANG BAMBU APUS, NAMPAN DASAR, 3 RAK & SAYURAN
+      const topRackLimit = T - ROOF - TALANG[2] - 2.0;
+
+      makeBox(
+        cabinetGroup,
+        { name: "Nampan_Dasar", layerLabel: "Lapisan Dalam (Rangka & Rak)", matLabel: "Nampan Penampung Air", desc: "Nampan dasar di bagian bawah ruang simpan untuk menampung sisa air kapiler/kondensasi sehingga lantai lapak tetap kering." },
+        WALL + 0.4, BASE, DOOR_T + 0.4,
+        L - WALL - 0.4, BASE + 1.2, P - WALL - 0.4,
+        mats.trayPlastic,
+        new THREE.Vector3(0, -2, 6)
+      );
+
+      const frameGroup = new THREE.Group();
+      const postRadius = 0.85;
+      const postBottomY = BASE + 1.2;
+      const postTopY = zt - 0.5;
+      const postH = postTopY - postBottomY;
+      const postCenterY = postBottomY + postH / 2.0;
+
+      const postCoords = [
+        { name: "Tiang_Bambu_Depan_Kiri",  x: -L / 2.0 + WALL + 1.0, z:  P / 2.0 - DOOR_T - 1.1 },
+        { name: "Tiang_Bambu_Depan_Kanan", x:  L / 2.0 - WALL - 1.0, z:  P / 2.0 - DOOR_T - 1.1 },
+        { name: "Tiang_Bambu_Belakang_Kiri",  x: -L / 2.0 + WALL + 1.0, z: -P / 2.0 + WALL + 1.0 },
+        { name: "Tiang_Bambu_Belakang_Kanan", x:  L / 2.0 - WALL - 1.0, z: -P / 2.0 + WALL + 1.0 }
+      ];
+
+      postCoords.forEach((pc, idx) => {
+        const postMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(postRadius, postRadius, postH, 16),
+          mats.bambooPole
+        );
+        postMesh.position.set(pc.x, postCenterY, pc.z);
+        postMesh.castShadow = !state.xray;
+        postMesh.userData = {
+          name: pc.name,
+          layerLabel: "Lapisan Dalam (Rangka & Rak)",
+          matLabel: "Bambu Apus Awet Borat (Ø 1,7 cm)",
+          desc: `Batang bambu apus vertikal ke-${idx + 1} (dari 6 batang rangka utama) penopang susunan rak anyaman bambu dan talang 5 L.`,
+          dx: "1.7",
+          dy: postH.toFixed(1),
+          dz: "1.7"
+        };
+        frameGroup.add(postMesh);
+        interactiveMeshes.push(postMesh);
+      });
+
+      const beamSpanX = L - 2 * WALL - 1.6;
+      const beamY = zt - TALANG[2] - 0.8;
+      [
+        { name: "Palang_Bambu_Talang_Depan",    z: -P / 2.0 + WALL + TALANG[1] - 1.2 },
+        { name: "Palang_Bambu_Talang_Belakang", z: -P / 2.0 + WALL + 1.5 }
+      ].forEach((bm, idx) => {
+        const beamMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.8, 0.8, beamSpanX, 16),
+          mats.bambooPole
+        );
+        beamMesh.rotation.z = Math.PI / 2;
+        beamMesh.position.set(0, beamY, bm.z);
+        beamMesh.userData = {
+          name: bm.name,
+          layerLabel: "Lapisan Dalam (Rangka & Rak)",
+          matLabel: "Bambu Apus Awet Borat (Ø 1,6 cm)",
+          desc: `Palang bambu apus horizontal ke-${idx + 5} (dari 6 batang rangka utama) yang menopang beban Talang_5L (~5 kg saat penuh air).`,
+          dx: beamSpanX.toFixed(1),
+          dy: "1.6",
+          dz: "1.6"
+        };
+        frameGroup.add(beamMesh);
+        interactiveMeshes.push(beamMesh);
+      });
+
+      cabinetGroup.add(frameGroup);
+      registerExplodable(frameGroup, new THREE.Vector3(0, 2, 10));
+
+      const rackX0 = WALL + GAP;
+      const rackX1 = L - WALL - GAP;
+      const rackZ0_f = DOOR_T + GAP;
+      const rackZ1_f = P - WALL - GAP;
+      const rackW = Math.max(8, rackX1 - rackX0);
+      const rackD = Math.max(8, rackZ1_f - rackZ0_f);
+      const rackCenterZ = P / 2.0 - (rackZ0_f + rackZ1_f) / 2.0;
+
+      for (let i = 0; i < N_RACK; i++) {
+        const zElev = BASE + 1.2 + (topRackLimit - (BASE + 1.2)) * (i + 1) / (N_RACK + 1);
+        const rackGroup = new THREE.Group();
+        rackGroup.position.set(0, zElev + RACK_T / 2.0, rackCenterZ);
+
+        const weaveMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(rackW, RACK_T * 0.55, rackD),
+          mats.bambooWeave
+        );
+        weaveMesh.castShadow = !state.xray;
+        weaveMesh.receiveShadow = true;
+        weaveMesh.userData = {
+          name: `Rak_Anyaman_${i + 1}`,
+          layerLabel: "Lapisan Dalam (Rangka & Rak)",
+          matLabel: "Anyaman Bambu Apus + Bingkai",
+          desc: `Rak anyaman bambu tingkat ke-${i + 1} (${rackW.toFixed(0)} × ${rackD.toFixed(0)} × ${RACK_T} cm) terpasang dengan celah udara GAP = ${GAP} cm dari semua dinding gerabah basah agar sayur tidak membusuk.`,
+          dx: rackW.toFixed(1),
+          dy: RACK_T.toFixed(1),
+          dz: rackD.toFixed(1)
+        };
+        rackGroup.add(weaveMesh);
+        interactiveMeshes.push(weaveMesh);
+
+        const frameThick = 1.1;
+        const fFront = new THREE.Mesh(new THREE.BoxGeometry(rackW, RACK_T, frameThick), mats.bambooFrame);
+        fFront.position.set(0, 0, rackD / 2.0 - frameThick / 2.0);
+        const fBack = new THREE.Mesh(new THREE.BoxGeometry(rackW, RACK_T, frameThick), mats.bambooFrame);
+        fBack.position.set(0, 0, -rackD / 2.0 + frameThick / 2.0);
+        const fLeft = new THREE.Mesh(new THREE.BoxGeometry(frameThick, RACK_T, rackD - 2 * frameThick), mats.bambooFrame);
+        fLeft.position.set(-rackW / 2.0 + frameThick / 2.0, 0, 0);
+        const fRight = new THREE.Mesh(new THREE.BoxGeometry(frameThick, RACK_T, rackD - 2 * frameThick), mats.bambooFrame);
+        fRight.position.set(rackW / 2.0 - frameThick / 2.0, 0, 0);
+        rackGroup.add(fFront, fBack, fLeft, fRight);
+
+        [-rackW * 0.28, 0, rackW * 0.28].forEach(sx => {
+          const slat = new THREE.Mesh(new THREE.BoxGeometry(0.9, RACK_T * 0.45, rackD - 1.2), mats.bambooSlat);
+          slat.position.set(sx, -RACK_T * 0.28, 0);
+          rackGroup.add(slat);
+        });
+
+        if (state.showVeggies) {
+          const vegGroup = new THREE.Group();
+          vegGroup.position.set(0, RACK_T / 2.0 + 0.2, 0);
+
+          const bundleCount = 4;
+          for (let b = 0; b < bundleCount; b++) {
+            const bx = -rackW * 0.34 + (b * (rackW * 0.68)) / (bundleCount - 1);
+            const bundle = new THREE.Group();
+            bundle.position.set(bx, 0, (b % 2 === 0 ? -1.8 : 1.8));
+            bundle.rotation.y = (b - 1.5) * 0.25;
+
+            const stem = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.9, 1.2, rackD * 0.45, 10),
+              mats.leafLight
+            );
+            stem.rotation.x = Math.PI / 2;
+            stem.position.set(0, 1.0, 1.5);
+            bundle.add(stem);
+
+            for (let lf = 0; lf < 7; lf++) {
+              const leaf = new THREE.Mesh(
+                new THREE.SphereGeometry(2.1 + (lf % 3) * 0.45, 10, 8),
+                lf % 2 === 0 ? mats.leafDark : mats.leafLight
+              );
+              leaf.scale.set(1.15, 0.55, 1.45);
+              leaf.position.set(
+                Math.cos(lf * 1.1) * 1.6,
+                1.4 + (lf % 3) * 0.55,
+                -2.2 + Math.sin(lf * 1.3) * 2.4
+              );
+              leaf.castShadow = !state.xray;
+              bundle.add(leaf);
+            }
+            vegGroup.add(bundle);
+          }
+
+          const vegHit = new THREE.Mesh(
+            new THREE.BoxGeometry(rackW * 0.85, 3.8, rackD * 0.78),
+            new THREE.MeshBasicMaterial({ visible: false })
+          );
+          vegHit.position.set(0, 1.9, 0);
+          vegHit.userData = {
+            name: `Muatan_Sayuran_Rak_${i + 1}`,
+            layerLabel: "Kapasitas Simpan (±8 kg)",
+            matLabel: "Sayuran Daun (Bayam, Kangkung, Sawi)",
+            desc: `Tumpukan sayuran daun segar pada Rak ${i + 1} (±${(8.0 / N_RACK).toFixed(1)} kg/rak) yang tersimpan sejuk di ruang kelembaban tinggi (RH ≥ 85–90%) tanpa menyentuh dinding gerabah basah.`,
+            dx: (rackW * 0.85).toFixed(1),
+            dy: "3.8",
+            dz: (rackD * 0.78).toFixed(1)
+          };
+          vegGroup.add(vegHit);
+          interactiveMeshes.push(vegHit);
+          rackGroup.add(vegGroup);
+        }
+
+        cabinetGroup.add(rackGroup);
+        registerExplodable(rackGroup, new THREE.Vector3(0, (i - 1) * 2.5, 14 + i * 2));
+      }
+
+      // 5. SISTEM DISTRIBUSI AIR KAPILER 3 SISI: TALANG 5 L + SUMBU KAPILER LANGSUNG
+      const talangX0 = WALL;
+      const talangX1 = L - WALL;
+      const talangY0 = zt - TALANG[2];
+      const talangY1 = zt;
+      const talangZ0_f = P - WALL - TALANG[1];
+      const talangZ1_f = P - WALL;
+
+      makeBox(
+        cabinetGroup,
+        { name: "Talang_5L", layerLabel: "Sistem Distribusi Air 3 Sisi", matLabel: "Talang Reservoir Gerabah (~5 L)", desc: "Talang reservoir atas berkapasitas ~5 Liter (36 × 12 × 11,5 cm) di sisi belakang atas ruang simpan; air ditarik langsung melalui sumbu kapiler ke dinding kiri, kanan, dan belakang tanpa pipa." },
+        talangX0, talangY0, talangZ0_f,
+        talangX1, talangY1, talangZ1_f,
+        mats.talangClay,
+        new THREE.Vector3(0, 6, 8)
+      );
+
+      makeBox(
+        cabinetGroup,
+        { name: "Air_Reservoir_5L", layerLabel: "Sistem Distribusi Air 3 Sisi", matLabel: "Air Bersih (~4,2 L terisi)", desc: "Volume air di dalam talang yang diserap secara kapiler oleh sumbu katun/sabut menuju ke-3 sisi dinding gerabah porus." },
+        talangX0 + 0.5, talangY0 + 0.5, talangZ0_f + 0.5,
+        talangX1 - 0.5, talangY0 + TALANG[2] * 0.68, talangZ1_f - 0.5,
+        mats.water,
+        new THREE.Vector3(0, 6, 8),
+        false
+      );
+
+      const backWickGroup = new THREE.Group();
+      const wickCount = 5;
+      const rearTalangInnerZ = -P / 2.0 + WALL + 2.4;
+      const rearWallMidZ = -P / 2.0 + WALL * 0.35;
+      for (let w = 0; w < wickCount; w++) {
+        const wx = -L / 2 + WALL + 3.5 + (w * (L - 2 * WALL - 7.0)) / (wickCount - 1);
+        const backWickMesh = createCurvedWick([
+          new THREE.Vector3(wx, talangY0 + 2.2, rearTalangInnerZ),
+          new THREE.Vector3(wx, zt - 1.2, rearTalangInnerZ - 0.8),
+          new THREE.Vector3(wx, zt - 0.25, -P / 2.0 + WALL),
+          new THREE.Vector3(wx, zt - 1.4, rearWallMidZ),
+          new THREE.Vector3(wx, zt - 6.2, rearWallMidZ)
+        ], 0.30, mats.wickRope);
+        backWickMesh.userData = {
+          name: `Sumbu_Kapiler_Belakang_${w + 1}`,
+          layerLabel: "Sistem Distribusi Air 3 Sisi",
+          matLabel: "Sumbu Kapiler Katun/Sabut (Ø 0,6 cm)",
+          desc: `Sumbu kapiler belakang ke-${w + 1} yang mencelup langsung ke air dalam Talang_5L, melengkung melewati bibir talang, dan membasahi Dinding_Belakang_Atas serta Jaket_Sabut_Belakang.`,
+          dx: "0.6",
+          dy: "9.5",
+          dz: "2.8"
+        };
+        backWickGroup.add(backWickMesh);
+        interactiveMeshes.push(backWickMesh);
+      }
+      cabinetGroup.add(backWickGroup);
+      registerExplodable(backWickGroup, new THREE.Vector3(0, 5, 4));
+
+      const wickStartFusionY = Math.min(P - WALL - TALANG[1] + 2.5, P - 11.5);
+      const wickEndFusionY = 4.0;
+      const startThreeZ = P / 2.0 - wickStartFusionY;
+      const endThreeZ = P / 2.0 - wickEndFusionY;
+      const lateralWickFusionYs = [6.5, 17.5, 28.5].filter(fy => fy <= wickStartFusionY && fy >= wickEndFusionY);
+
+      const lateralSideConfigs = [
+        {
+          feederName: "Sumbu_Kapiler_Utama_Kiri",
+          dropName: "Sumbu_Kapiler_Kiri",
+          sideLabel: "kiri",
+          sign: -1,
+          inTalangX: -L / 2.0 + WALL + 2.2,
+          wallRimX: -L / 2.0 + WALL * 0.45,
+          outerDropX: -L / 2.0 + 0.15,
+          expVec: new THREE.Vector3(-8, 6, 4)
+        },
+        {
+          feederName: "Sumbu_Kapiler_Utama_Kanan",
+          dropName: "Sumbu_Kapiler_Kanan",
+          sideLabel: "kanan",
+          sign: 1,
+          inTalangX: L / 2.0 - WALL - 2.2,
+          wallRimX: L / 2.0 - WALL * 0.45,
+          outerDropX: L / 2.0 - 0.15,
+          expVec: new THREE.Vector3(8, 6, 4)
+        }
+      ];
+
+      lateralSideConfigs.forEach(cfg => {
+        const lateralGroup = new THREE.Group();
+
+        const dipZs = [startThreeZ - 2.2, startThreeZ + 0.6];
+        dipZs.forEach((dzPos, dIdx) => {
+          const feederMesh = createCurvedWick([
+            new THREE.Vector3(cfg.inTalangX, talangY0 + 2.0, dzPos),
+            new THREE.Vector3(cfg.inTalangX + cfg.sign * 1.1, zt - 1.2, dzPos),
+            new THREE.Vector3(cfg.wallRimX, zt - 0.30, dzPos + 0.8),
+            new THREE.Vector3(cfg.wallRimX, zt - 0.35, (dzPos + endThreeZ) / 2.0),
+            new THREE.Vector3(cfg.wallRimX, zt - 0.35, dIdx === 0 ? (startThreeZ + endThreeZ) / 2.0 : endThreeZ)
+          ], 0.34, mats.wickRope);
+
+          feederMesh.userData = {
+            name: `${cfg.feederName}_${dIdx + 1}`,
+            layerLabel: "Sistem Distribusi Air 3 Sisi",
+            matLabel: "Sumbu Kapiler Langsung Ø 0,7 cm (Tanpa Pipa)",
+            desc: `Sumbu kapiler pengumpan sisi ${cfg.sideLabel} jalur ke-${dIdx + 1} yang mencelup langsung ke dalam air Talang_5L dan menyalurkan air secara kapiler sepanjang puncak Dinding_${cfg.sideLabel === 'kiri' ? 'Kiri' : 'Kanan'}_Atas tanpa menggunakan pipa.`,
+            dx: "2.6",
+            dy: "9.5",
+            dz: Math.abs(dzPos - endThreeZ).toFixed(1)
+          };
+          lateralGroup.add(feederMesh);
+          interactiveMeshes.push(feederMesh);
+        });
+
+        lateralWickFusionYs.forEach((fy, wIdx) => {
+          const wz = P / 2.0 - fy;
+          const dropWick = createCurvedWick([
+            new THREE.Vector3(cfg.wallRimX, zt - 0.35, wz),
+            new THREE.Vector3(cfg.outerDropX, zt - 0.7, wz),
+            new THREE.Vector3(cfg.outerDropX, zt - 5.6, wz)
+          ], 0.26, mats.wickRope);
+
+          dropWick.userData = {
+            name: `${cfg.dropName}_${wIdx + 1}`,
+            layerLabel: "Sistem Distribusi Air 3 Sisi",
+            matLabel: "Sumbu Kapiler Sebar (Ø 0,5 cm)",
+            desc: `Sumbu kapiler sebar sisi ${cfg.sideLabel} titik ke-${wIdx + 1} (Y = ${fy.toFixed(0)} cm) yang menghantarkan air langsung dari sumbu kapiler atas ke dinding gerabah ${cfg.sideLabel} dan jaket sabut kelapa.`,
+            dx: "1.2",
+            dy: "5.4",
+            dz: "0.5"
+          };
+          lateralGroup.add(dropWick);
+          interactiveMeshes.push(dropWick);
+        });
+
+        cabinetGroup.add(lateralGroup);
+        registerExplodable(lateralGroup, cfg.expVec);
+      });
+
+      // 6. PINTU DEPAN ANYAMAN BAMBU + 3 ENGSEL KAIN
+      doorPivotGroup = new THREE.Group();
+      const hingeX = (L - WALL) - L / 2.0;
+      const hingeZ = P / 2.0;
+      doorPivotGroup.position.set(hingeX, 0, hingeZ);
+      cabinetGroup.add(doorPivotGroup);
+      registerExplodable(doorPivotGroup, new THREE.Vector3(0, 0, 18));
+
+      const doorW = Math.max(6, L - 2 * WALL);
+      const doorH = zt - BASE;
+      const doorGeom = new THREE.BoxGeometry(doorW, doorH, DOOR_T);
+      const doorMesh = new THREE.Mesh(doorGeom, mats.bambooWeave);
+      doorMesh.position.set(-doorW / 2.0, BASE + doorH / 2.0, -DOOR_T / 2.0);
+      doorMesh.castShadow = !state.xray;
+      doorMesh.receiveShadow = true;
+      doorMesh.userData = {
+        name: "Pintu_Anyaman_Bambu",
+        layerLabel: "Pintu & Bukaan",
+        matLabel: "Anyaman Bambu Apus + 3 Engsel Kain",
+        desc: "Pintu depan anyaman bambu berbingkai kayu (36 × 76 × 1,5 cm) dengan 3 engsel kain di sisi kanan; celah anyamannya berfungsi sebagai jalan keluar sirkulasi udara dari kipas belakang.",
+        dx: doorW.toFixed(1),
+        dy: doorH.toFixed(1),
+        dz: DOOR_T.toFixed(1)
+      };
+      doorMesh.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(doorGeom),
+        new THREE.LineBasicMaterial({ color: 0x3b230d, opacity: 0.5, transparent: true })
+      ));
+      doorPivotGroup.add(doorMesh);
+      interactiveMeshes.push(doorMesh);
+
+      [BASE + doorH * 0.16, BASE + doorH * 0.50, BASE + doorH * 0.84].forEach(hy => {
+        const clothHinge = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 4.5, DOOR_T + 0.5),
+          mats.clothHinge
+        );
+        clothHinge.position.set(-0.4, hy, -DOOR_T / 2.0);
+        doorPivotGroup.add(clothHinge);
+      });
+
+      doorPivotGroup.rotation.y = THREE.MathUtils.degToRad(state.doorAngleDeg);
+
+      // 7. TERMOHIGROMETER DIGITAL LCD
+      const meterW = 6.2, meterH = 3.8, meterD = 1.2;
+      const meterGroup = new THREE.Group();
+      meterGroup.position.set(0, zt + ROOF / 2.0, P / 2.0 + meterD / 2.0);
+
+      const meterMaterials = [
+        mats.aluminum,
+        mats.aluminum,
+        mats.aluminum,
+        mats.aluminum,
+        mats.lcdScreen,
+        mats.aluminum
+      ];
+      const meterMesh = new THREE.Mesh(new THREE.BoxGeometry(meterW, meterH, meterD), meterMaterials);
+      meterMesh.userData = {
+        name: "Termohigrometer_Digital",
+        layerLabel: "Instrumentasi Pemantauan",
+        matLabel: "Sensor Suhu & RH LCD (Baterai AAA)",
+        desc: `Termohigrometer digital di bingkai depan atas menampilkan kondisi ruang simpan secara real-time (${VARIANT === 'hybrid' ? 'Hybrid: 26,7 °C / RH 91%' : 'Basic: 27,3 °C / RH 86%'}).`,
+        dx: meterW.toFixed(1),
+        dy: meterH.toFixed(1),
+        dz: meterD.toFixed(1)
+      };
+      meterGroup.add(meterMesh);
+      interactiveMeshes.push(meterMesh);
+      cabinetGroup.add(meterGroup);
+      registerExplodable(meterGroup, new THREE.Vector3(0, 14, 6));
+
+      // 8. KOMPONEN KHUSUS VARIAN HYBRID
+      if (VARIANT === "hybrid") {
+        const fanGroup = new THREE.Group();
+        const fanCx = 0;
+        const fanCy = fanCenterY;
+        const fanCz = -P / 2.0 - COIR_T - FAN[2] / 2.0;
+        fanGroup.position.set(fanCx, fanCy, fanCz);
+
+        const fanFrameMesh = createWallWithCircularHole(
+          FAN[0], FAN[1], FAN[2],
+          0, 0, holeRadius - 0.1,
+          mats.fanHousing
+        );
+        fanFrameMesh.castShadow = !state.xray;
+        fanFrameMesh.userData = {
+          name: "Kipas_DC_12V_5W",
+          layerLabel: "Modul Hibrida Surya",
+          matLabel: "Kipas Aksial DC 12 V 5 W (80 mm)",
+          desc: "Kipas DC 12 V 5 W di dinding belakang yang mendorong aliran udara melewati Lubang_Airflow_Kipas (Ø 7,6 cm) ke ruang dalam kabinet dan celah udara GAP 2 cm.",
+          dx: FAN[0].toFixed(1),
+          dy: FAN[1].toFixed(1),
+          dz: FAN[2].toFixed(1)
+        };
+        fanGroup.add(fanFrameMesh);
+        interactiveMeshes.push(fanFrameMesh);
+
+        fanBladesGroup = new THREE.Group();
+        fanBladesGroup.position.set(0, 0, 0);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, FAN[2] * 0.75, 16), mats.aluminum);
+        hub.rotation.x = Math.PI / 2;
+        fanBladesGroup.add(hub);
+
+        for (let b = 0; b < 7; b++) {
+          const blade = new THREE.Mesh(
+            new THREE.BoxGeometry(0.95, holeRadius * 0.82, 0.14),
+            new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 })
+          );
+          const ang = (b / 7) * Math.PI * 2;
+          blade.position.set(Math.cos(ang) * (holeRadius * 0.5), Math.sin(ang) * (holeRadius * 0.5), 0);
+          blade.rotation.z = ang + 0.45;
+          fanBladesGroup.add(blade);
+        }
+        fanGroup.add(fanBladesGroup);
+        cabinetGroup.add(fanGroup);
+        registerExplodable(fanGroup, new THREE.Vector3(0, 0, -32));
+
+        const px = (L - PANEL[0]) / 2.0;
+        const pz_f = (P - PANEL[1]) / 2.0;
+        const panelMats = [
+          mats.aluminum,
+          mats.aluminum,
+          mats.solarTop,
+          mats.aluminum,
+          mats.aluminum,
+          mats.aluminum
+        ];
+
+        makeBox(
+          cabinetGroup,
+          { name: "Panel_Surya_10Wp", layerLabel: "Modul Hibrida Surya", matLabel: "Monokristalin 10 Wp + Bracket", desc: "Panel surya 10 Wp (34 × 30 cm) di atap kabinet dengan bracket aluminium & regulator buck 12 V untuk menggerakkan kipas tanpa listrik PLN." },
+          px, T + 0.6, pz_f,
+          px + PANEL[0], T + 0.6 + PANEL[2], pz_f + PANEL[1],
+          panelMats,
+          new THREE.Vector3(0, 24, 0)
+        );
+
+        makeBox(
+          cabinetGroup,
+          { name: "Regulator_Buck_12V", layerLabel: "Modul Hibrida Surya", matLabel: "Modul DC-DC Buck 12 V", desc: "Regulator penstabil tegangan DC 12 V dari panel surya 10 Wp menuju kipas aksial 5 W." },
+          L / 2.0 - 2.5, T, P - 5.0,
+          L / 2.0 + 2.5, T + 1.4, P - 1.5,
+          mats.fanHousing,
+          new THREE.Vector3(0, 20, -4)
+        );
+      } else {
+        fanBladesGroup = null;
+      }
+
+      applyExplodeView();
+      buildDimensionLines();
+      buildFlowSimulation();
+      updateEngineeringCalculations();
+    }
+
+    function buildFlowSimulation() {
+      if (flowGroup) scene.remove(flowGroup);
+      flowGroup = new THREE.Group();
+      flowGroup.visible = state.showFlow;
+      waterParticles = [];
+      airParticles = [];
+
+      const { L, P, T, WALL, COIR_T, BASE, ROOF, TALANG, FAN, VARIANT } = state;
+      const zt = T - ROOF;
+      const wickTopY = zt - 0.35;
+      const wickStartFusionY = Math.min(P - WALL - TALANG[1] + 2.5, P - 11.5);
+      const wickEndFusionY = 4.0;
+      const startThreeZ = P / 2.0 - wickStartFusionY;
+      const endThreeZ = P / 2.0 - wickEndFusionY;
+
+      const dropGeom = new THREE.SphereGeometry(0.32, 8, 8);
+      const dropMat = new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.88 });
+
+      [-1, 1].forEach(dir => {
+        const wickX = dir * (L / 2.0 - WALL * 0.45);
+        for (let i = 0; i < 8; i++) {
+          const pMesh = new THREE.Mesh(dropGeom, dropMat);
+          const prog = i / 8;
+          pMesh.position.set(wickX, wickTopY, startThreeZ + prog * (endThreeZ - startThreeZ));
+          flowGroup.add(pMesh);
+          waterParticles.push({
+            type: "wick",
+            mesh: pMesh,
+            startZ: startThreeZ,
+            endZ: endThreeZ,
+            speed: 0.19 + (i % 3) * 0.025
+          });
+        }
+      });
+
+      const lateralZs = [6.5, 17.5, 28.5]
+        .filter(fy => fy <= wickStartFusionY && fy >= wickEndFusionY)
+        .map(fy => P / 2.0 - fy);
+
+      for (let i = 0; i < 42; i++) {
+        const drop = new THREE.Mesh(dropGeom, dropMat);
+        const side = i % 3;
+        let x = 0, z = 0, startY = wickTopY - 1.2;
+        if (side === 0) {
+          x = -L / 2.0 - COIR_T * 0.45;
+          z = lateralZs.length > 0 ? lateralZs[i % lateralZs.length] + (Math.random() - 0.5) * 3.0 : (Math.random() - 0.5) * (P - 6);
+        } else if (side === 1) {
+          x = L / 2.0 + COIR_T * 0.45;
+          z = lateralZs.length > 0 ? lateralZs[i % lateralZs.length] + (Math.random() - 0.5) * 3.0 : (Math.random() - 0.5) * (P - 6);
+        } else {
+          x = (Math.random() - 0.5) * (L - 8);
+          z = -P / 2.0 - COIR_T * 0.45;
+          startY = zt - 1.5;
+        }
+        const endY = BASE + 2.0;
+        const progress = Math.random();
+        drop.position.set(x, startY - progress * (startY - endY), z);
+        flowGroup.add(drop);
+        waterParticles.push({ type: "wall", mesh: drop, startY, endY, speed: 0.14 + Math.random() * 0.1 });
+      }
+
+      const airGeom = new THREE.ConeGeometry(0.45, 1.4, 8);
+      const airMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.82 });
+      const fanBottomY = Math.min(51.0, zt - FAN[1] - 2.0);
+      const fanCenterY = fanBottomY + FAN[1] / 2.0;
+
+      const airCount = VARIANT === "hybrid" ? 38 : 18;
+      for (let i = 0; i < airCount; i++) {
+        const arrow = new THREE.Mesh(airGeom, airMat);
+        const startZ = VARIANT === "hybrid" ? -P / 2.0 - COIR_T - 2.5 : -P / 2.0 + WALL + 1.5;
+        const maxZ = P / 2.0 + 3.5;
+        const progress = Math.random();
+        const curZ = startZ + progress * (maxZ - startZ);
+
+        const spread = Math.min(1.0, progress * 2.2);
+        const targetX = (Math.random() - 0.5) * (L - 2 * WALL - 2.5);
+        const targetY = BASE + 5 + Math.random() * (zt - TALANG[2] - BASE - 6);
+
+        const curX = targetX * spread + (Math.random() - 0.5) * 3.0 * (1 - spread);
+        const curY = fanCenterY * (1 - spread) + targetY * spread;
+
+        arrow.position.set(curX, curY, curZ);
+        arrow.rotation.x = Math.PI / 2;
+        flowGroup.add(arrow);
+        airParticles.push({
+          mesh: arrow,
+          startZ,
+          maxZ,
+          fanCenterY,
+          targetX,
+          targetY,
+          speedZ: (VARIANT === "hybrid" ? 0.44 : 0.16) + Math.random() * 0.12
+        });
+      }
+
+      scene.add(flowGroup);
+    }
+
+    function createTextSprite(text) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.beginPath();
+      ctx.roundRect(14, 10, 228, 44, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#c2410c';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.font = 'bold 22px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 33);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(17, 4.25, 1);
+      return sprite;
+    }
+
+    function buildDimensionLines() {
+      if (dimensionGroup) scene.remove(dimensionGroup);
+      dimensionGroup = new THREE.Group();
+      dimensionGroup.visible = state.showDimensions;
+
+      const { L, P, T, COIR_T } = state;
+      const halfL = L / 2.0 + COIR_T;
+      const halfP = P / 2.0 + COIR_T;
+      const offset = 5.5;
+
+      const lineMat = new THREE.LineBasicMaterial({ color: 0xc2410c, transparent: true, opacity: 0.9 });
+
+      function addDimLine(p1, p2, labelText, labelPos) {
+        const geom = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+        dimensionGroup.add(new THREE.Line(geom, lineMat));
+        const sprite = createTextSprite(labelText);
+        sprite.position.copy(labelPos);
+        dimensionGroup.add(sprite);
+      }
+
+      addDimLine(
+        new THREE.Vector3(-L / 2.0, 0.3, halfP + offset),
+        new THREE.Vector3(L / 2.0, 0.3, halfP + offset),
+        `L = ${L.toFixed(0)} cm`,
+        new THREE.Vector3(0, 2.5, halfP + offset)
+      );
+
+      addDimLine(
+        new THREE.Vector3(-halfL - offset, 0.3, -P / 2.0),
+        new THREE.Vector3(-halfL - offset, 0.3, P / 2.0),
+        `P = ${P.toFixed(0)} cm`,
+        new THREE.Vector3(-halfL - offset, 2.5, 0)
+      );
+
+      addDimLine(
+        new THREE.Vector3(-halfL - offset, 0, -P / 2.0),
+        new THREE.Vector3(-halfL - offset, T, -P / 2.0),
+        `T = ${T.toFixed(0)} cm`,
+        new THREE.Vector3(-halfL - offset - 3.5, T / 2.0, -P / 2.0)
+      );
+
+      scene.add(dimensionGroup);
+    }
+
+    function updateEngineeringCalculations() {
+      const { L, P, T, WALL, BASE, ROOF, DOOR_T, VARIANT } = state;
+      const innerW = Math.max(10, L - 2 * WALL);
+      const innerD = Math.max(10, P - WALL - DOOR_T);
+      const innerH = Math.max(20, T - BASE - ROOF);
+      const volLiters = (innerW * innerD * innerH) / 1000.0;
+
+      const coirAreaM2 = ((2 * P + L) * innerH) / 10000.0;
+
+      const scaleFactor = (L * P * T) / (40.0 * 45.0 * 80.0);
+      const emptyKg = 38.8 * scaleFactor + (VARIANT === "hybrid" ? 1.2 : 0.0);
+      const fullKg = emptyKg + 5.0 + 8.0;
+
+      document.getElementById('calc-vol').textContent = `${volLiters.toFixed(1)} L`;
+      document.getElementById('calc-coir').textContent = `${coirAreaM2.toFixed(2)} m²`;
+      document.getElementById('calc-empty').textContent = `${emptyKg.toFixed(1)} kg`;
+      document.getElementById('calc-full').textContent = `${fullKg.toFixed(1)} kg`;
+    }
+
+    function initScene() {
+      const container = document.getElementById('canvas-container');
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xf4f3ef);
+      scene.fog = new THREE.FogExp2(0xf4f3ef, 0.0016);
+
+      const mobile = isMobileViewport();
+      camera = new THREE.PerspectiveCamera(mobile ? 46 : 40, container.clientWidth / container.clientHeight, 1, 1000);
+      camera.position.set(mobile ? -115 : -92, mobile ? 86 : 78, mobile ? 130 : 104);
+
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        preserveDrawingBuffer: true,
+        powerPreference: "high-performance"
+      });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, mobile ? 44 : 40, 0);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.enablePan = true;
+      controls.screenSpacePanning = true;
+      controls.panSpeed = 1.15;
+      controls.rotateSpeed = 0.9;
+      controls.minDistance = 30;
+      controls.maxDistance = 360;
+      controls.maxPolarAngle = Math.PI * 0.54;
+      controls.update();
+
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd6d3d1, 0.95);
+      hemiLight.position.set(0, 160, 0);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
+      keyLight.position.set(-75, 145, 95);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = mobile ? 1024 : 2048;
+      keyLight.shadow.mapSize.height = mobile ? 1024 : 2048;
+      keyLight.shadow.camera.near = 10;
+      keyLight.shadow.camera.far = 360;
+      const d = 85;
+      keyLight.shadow.camera.left = -d;
+      keyLight.shadow.camera.right = d;
+      keyLight.shadow.camera.top = d;
+      keyLight.shadow.camera.bottom = -d;
+      keyLight.shadow.bias = -0.0005;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.45);
+      fillLight.position.set(95, 80, -85);
+      scene.add(fillLight);
+
+      const gridHelper = new THREE.GridHelper(240, 24, 0xa8a29e, 0xd6d3d1);
+      gridHelper.position.y = -0.05;
+      scene.add(gridHelper);
+
+      const ringGeom = new THREE.RingGeometry(43, 44.0, 64);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xc2410c,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.28
+      });
+      const ringMesh = new THREE.Mesh(ringGeom, ringMat);
+      ringMesh.rotation.x = -Math.PI / 2;
+      ringMesh.position.y = 0.02;
+      scene.add(ringMesh);
+
+      const floorPlane = new THREE.Mesh(
+        new THREE.CircleGeometry(130, 64),
+        new THREE.ShadowMaterial({ opacity: 0.18 })
+      );
+      floorPlane.rotation.x = -Math.PI / 2;
+      floorPlane.receiveShadow = true;
+      scene.add(floorPlane);
+
+      // Pada layar ponsel, otomatis lipat deskripsi inspeksi awal agar layar lebih lega
+      if (mobile) {
+        setInspectorCollapsed(true);
+      }
+
+      initTextures();
+      rebuildModel();
+      bindEvents();
+      animate();
+    }
+
+    function highlightMesh(mesh, isSelected) {
+      if (!mesh) return;
+      const mat = Array.isArray(mesh.material) ? mesh.material[2] : mesh.material;
+      if (mat && mat.emissive) {
+        mat.emissive.setHex(isSelected ? 0x9a3412 : 0x7c2d12);
+        mat.emissiveIntensity = isSelected ? 0.45 : 0.25;
+      }
+    }
+
+    function clearHighlight(mesh) {
+      if (!mesh) return;
+      const mat = Array.isArray(mesh.material) ? mesh.material[2] : mesh.material;
+      if (mat && mat.emissive) {
+        mat.emissive.setHex(0x000000);
+        mat.emissiveIntensity = 0;
+      }
+    }
+
+    function setInspectorCollapsed(collapsed) {
+      state.inspCollapsed = collapsed;
+      const bodyEl = document.getElementById('insp-body');
+      const iconEl = document.getElementById('icon-insp-chevron');
+      if (collapsed) {
+        bodyEl.classList.add('hidden');
+        iconEl.style.transform = 'rotate(180deg)';
+      } else {
+        bodyEl.classList.remove('hidden');
+        iconEl.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function updateInspectorCard(mesh) {
+      const nameEl = document.getElementById('insp-name');
+      const layerEl = document.getElementById('insp-layer');
+      const matEl = document.getElementById('insp-mat');
+      const descEl = document.getElementById('insp-desc');
+      const dimsBox = document.getElementById('insp-dims-box');
+      const clearBtn = document.getElementById('btn-clear-selection');
+
+      if (!mesh) {
+        nameEl.textContent = "Ketuk komponen 3D untuk inspeksi";
+        layerEl.classList.add('hidden');
+        matEl.classList.add('hidden');
+        descEl.textContent = "Ketuk komponen (jaket sabut kelapa, 6 segmen gerabah, rangka bambu apus, 3 rak anyaman, talang 5 L & sumbu kapiler 3 sisi, atau sayuran) untuk melihat spesifikasi.";
+        dimsBox.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      // Buka otomatis jika sedang terlipat saat user mengetuk komponen
+      if (state.inspCollapsed) {
+        setInspectorCollapsed(false);
+      }
+
+      const { name, layerLabel, matLabel, desc, dx, dy, dz } = mesh.userData;
+      nameEl.textContent = name;
+      layerEl.textContent = layerLabel;
+      layerEl.classList.remove('hidden');
+      matEl.textContent = matLabel;
+      matEl.classList.remove('hidden');
+      descEl.textContent = desc;
+      document.getElementById('insp-dx').textContent = `${dx} cm`;
+      document.getElementById('insp-dy').textContent = `${dy} cm`;
+      document.getElementById('insp-dz').textContent = `${dz} cm`;
+      dimsBox.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+    }
+
+    function setCameraPreset(view) {
+      const mobile = isMobileViewport();
+      const center = new THREE.Vector3(0, state.T / 2.0 + (mobile ? 4 : 0), 0);
+      const dist = Math.max(state.L, state.P, state.T) * (mobile ? 2.05 : 1.68);
+      controls.target.copy(center);
+
+      switch (view) {
+        case 'iso':
+          camera.position.set(-dist * 0.72, center.y + dist * 0.36, dist * 0.82);
+          break;
+        case 'front':
+          camera.position.set(0, center.y, dist * 1.08);
+          break;
+        case 'back':
+          camera.position.set(0, center.y, -dist * 1.08);
+          break;
+        case 'left':
+          camera.position.set(-dist * 1.08, center.y, 0);
+          break;
+        case 'right':
+          camera.position.set(dist * 1.08, center.y, 0);
+          break;
+        case 'top':
+          camera.position.set(0, center.y + dist * 1.28, 0.1);
+          break;
+      }
+      controls.update();
+    }
+
+    function applyProposalPreset(presetId) {
+      const labelEl = document.getElementById('preset-active-label');
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        if (btn.dataset.preset === presetId) {
+          btn.className = "preset-btn py-1.5 px-1.5 rounded-lg bg-orange-700 text-white text-[11px] font-semibold shadow-sm transition";
+        } else {
+          btn.className = "preset-btn py-1.5 px-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 text-[11px] font-semibold border border-stone-300 transition";
+        }
+      });
+
+      const sliderExplode = document.getElementById('slider-explode');
+      const explodeVal = document.getElementById('explode-val');
+      const toggleXray = document.getElementById('toggle-xray');
+      const toggleFlow = document.getElementById('toggle-flow');
+      const toggleDims = document.getElementById('toggle-dims');
+
+      if (presetId === "4.1") {
+        labelEl.textContent = "Gbr 4.1 Isometrik";
+        state.explodeFactor = 0.0;
+        sliderExplode.value = 0;
+        explodeVal.textContent = "0%";
+        state.xray = false;
+        toggleXray.checked = false;
+        state.showDimensions = true;
+        toggleDims.checked = true;
+        rebuildModel();
+        setCameraPreset('iso');
+      } else if (presetId === "4.2") {
+        labelEl.textContent = "Gbr 4.2 Terurai";
+        state.explodeFactor = 0.85;
+        sliderExplode.value = 85;
+        explodeVal.textContent = "85%";
+        state.xray = false;
+        toggleXray.checked = false;
+        state.showDimensions = false;
+        toggleDims.checked = false;
+        rebuildModel();
+        setCameraPreset('iso');
+      } else if (presetId === "4.3") {
+        labelEl.textContent = "Gbr 4.3 Potongan X-Ray";
+        state.explodeFactor = 0.0;
+        sliderExplode.value = 0;
+        explodeVal.textContent = "0%";
+        state.xray = true;
+        toggleXray.checked = true;
+        state.showDimensions = true;
+        toggleDims.checked = true;
+        rebuildModel();
+        setCameraPreset('iso');
+      } else if (presetId === "4.4") {
+        labelEl.textContent = "Gbr 4.4 Aliran Air & Udara";
+        state.explodeFactor = 0.0;
+        sliderExplode.value = 0;
+        explodeVal.textContent = "0%";
+        state.xray = true;
+        toggleXray.checked = true;
+        state.showFlow = true;
+        toggleFlow.checked = true;
+        rebuildModel();
+        const mScale = isMobileViewport() ? 1.25 : 1.0;
+        camera.position.set(105 * mScale, 58 * mScale, 72 * mScale);
+        controls.target.set(0, 40, 0);
+        controls.update();
+      }
+    }
+
+    function setNavigationMode(mode) {
+      state.navMode = mode;
+      const btnOrbit = document.getElementById('btn-mode-orbit');
+      const btnPan = document.getElementById('btn-mode-pan');
+      const container = document.getElementById('canvas-container');
+
+      if (mode === "orbit") {
+        controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
+        controls.mouseButtons.RIGHT = THREE.MOUSE.PAN;
+        controls.touches.ONE = THREE.TOUCH.ROTATE;
+        controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
+
+        btnOrbit.className = "flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-orange-700 text-white text-xs font-semibold shadow-sm transition";
+        btnPan.className = "flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition";
+        container.style.cursor = "grab";
+      } else {
+        controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
+        controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+        controls.touches.ONE = THREE.TOUCH.PAN;
+        controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
+
+        btnPan.className = "flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold shadow-sm transition";
+        btnOrbit.className = "flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold transition";
+        container.style.cursor = "move";
+      }
+    }
+
+    function zoomCamera(scaleFactor) {
+      const offset = camera.position.clone().sub(controls.target);
+      const newDist = THREE.MathUtils.clamp(offset.length() * scaleFactor, controls.minDistance, controls.maxDistance);
+      offset.setLength(newDist);
+      camera.position.copy(controls.target).add(offset);
+      controls.update();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function toggleControlPanel(forceOpen = null) {
+      const controlPanel = document.getElementById('control-panel');
+      const backdrop = document.getElementById('mobile-panel-backdrop');
+      const mobile = isMobileViewport();
+
+      if (mobile) {
+        const isCurrentlyHidden = controlPanel.classList.contains('hidden');
+        const shouldOpen = forceOpen !== null ? forceOpen : isCurrentlyHidden;
+        if (shouldOpen) {
+          controlPanel.classList.remove('hidden');
+          controlPanel.classList.add('flex');
+          backdrop.classList.remove('hidden');
+        } else {
+          controlPanel.classList.add('hidden');
+          controlPanel.classList.remove('flex');
+          backdrop.classList.add('hidden');
+        }
+      } else {
+        const isDesktopHidden = controlPanel.classList.contains('sm:hidden');
+        const shouldOpen = forceOpen !== null ? forceOpen : isDesktopHidden;
+        if (shouldOpen) {
+          controlPanel.classList.remove('sm:hidden');
+          controlPanel.classList.add('sm:flex');
+        } else {
+          controlPanel.classList.add('sm:hidden');
+          controlPanel.classList.remove('sm:flex');
+        }
+      }
+    }
+
+    function bindEvents() {
+      const container = document.getElementById('canvas-container');
+      const tooltip = document.getElementById('hover-tooltip');
+
+      window.addEventListener('resize', () => {
+        const mobile = isMobileViewport();
+        camera.fov = mobile ? 46 : 40;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      // Navigasi Bawah
+      document.getElementById('btn-mode-orbit').addEventListener('click', () => setNavigationMode("orbit"));
+      document.getElementById('btn-mode-pan').addEventListener('click', () => setNavigationMode("pan"));
+      document.getElementById('btn-zoom-in').addEventListener('click', () => zoomCamera(0.82));
+      document.getElementById('btn-zoom-out').addEventListener('click', () => zoomCamera(1.22));
+      document.getElementById('btn-reset-view').addEventListener('click', () => setCameraPreset('iso'));
+
+      // Ekspor PNG Resolusi Tinggi
+      document.getElementById('btn-export-png').addEventListener('click', () => {
+        renderer.render(scene, camera);
+        const dataUrl = renderer.domElement.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = `SEGARA_3D_${state.VARIANT.toUpperCase()}.png`;
+        link.href = dataUrl;
+        link.click();
+        showToast(`Gambar SEGARA_3D_${state.VARIANT.toUpperCase()}.png diunduh!`);
+      });
+
+      // Toggle Panel Kontrol (Mobile Bottom-Sheet & Desktop Sidebar)
+      document.getElementById('btn-toggle-panel').addEventListener('click', () => toggleControlPanel());
+      document.getElementById('btn-close-panel-mobile').addEventListener('click', () => toggleControlPanel(false));
+      document.getElementById('mobile-panel-backdrop').addEventListener('click', () => toggleControlPanel(false));
+
+      // Lipat/Buka Kartu Inspeksi
+      document.getElementById('btn-collapse-insp').addEventListener('click', () => {
+        setInspectorCollapsed(!state.inspCollapsed);
+      });
+
+      // Preset Gambar 4.1 - 4.4
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyProposalPreset(btn.dataset.preset));
+      });
+
+      // Raycast Hover (Khusus Pointer Mouse)
+      container.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+        const intersects = raycaster.intersectObjects(interactiveMeshes, false);
+
+        if (intersects.length > 0) {
+          const hit = intersects[0].object;
+          if (hoveredMesh !== hit) {
+            if (hoveredMesh && hoveredMesh !== selectedMesh) clearHighlight(hoveredMesh);
+            hoveredMesh = hit;
+            if (hoveredMesh !== selectedMesh) highlightMesh(hoveredMesh, false);
+          }
+          container.style.cursor = 'pointer';
+          tooltip.textContent = `${hit.userData.name} (${hit.userData.dx}×${hit.userData.dy}×${hit.userData.dz} cm)`;
+          tooltip.style.left = `${e.clientX + 14}px`;
+          tooltip.style.top = `${e.clientY + 14}px`;
+          tooltip.classList.remove('hidden');
+        } else {
+          if (hoveredMesh && hoveredMesh !== selectedMesh) clearHighlight(hoveredMesh);
+          hoveredMesh = null;
+          container.style.cursor = state.navMode === "pan" ? 'move' : 'grab';
+          tooltip.classList.add('hidden');
+        }
+      });
+
+      // Raycast Ketuk / Klik
+      let downPos = { x: 0, y: 0 };
+      container.addEventListener('pointerdown', (e) => {
+        downPos = { x: e.clientX, y: e.clientY };
+      });
+
+      container.addEventListener('pointerup', (e) => {
+        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+        const intersects = raycaster.intersectObjects(interactiveMeshes, false);
+
+        if (intersects.length > 0) {
+          if (selectedMesh) clearHighlight(selectedMesh);
+          selectedMesh = intersects[0].object;
+          highlightMesh(selectedMesh, true);
+          updateInspectorCard(selectedMesh);
+        }
+      });
+
+      document.getElementById('btn-clear-selection').addEventListener('click', () => {
+        if (selectedMesh) clearHighlight(selectedMesh);
+        selectedMesh = null;
+        updateInspectorCard(null);
+      });
+
+      // Tab Panel Kontrol
+      const tabs = [
+        { btn: document.getElementById('tab-sim'), content: document.getElementById('content-sim') },
+        { btn: document.getElementById('tab-param'), content: document.getElementById('content-param') },
+        { btn: document.getElementById('tab-spec'), content: document.getElementById('content-spec') }
+      ];
+      tabs.forEach((t, idx) => {
+        t.btn.addEventListener('click', () => {
+          tabs.forEach((other, oIdx) => {
+            if (idx === oIdx) {
+              other.btn.className = "py-1.5 px-2 rounded-xl text-[11px] font-bold bg-orange-700 text-white shadow-sm transition";
+              other.content.classList.remove('hidden');
+            } else {
+              other.btn.className = "py-1.5 px-2 rounded-xl text-[11px] font-bold text-slate-600 hover:text-slate-900 transition";
+              other.content.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // Varian Hybrid vs Basic
+      const btnHybrid = document.getElementById('btn-var-hybrid');
+      const btnBasic = document.getElementById('btn-var-basic');
+      const badgeVariant = document.getElementById('badge-variant');
+
+      function setVariant(v) {
+        state.VARIANT = v;
+        if (v === "hybrid") {
+          badgeVariant.textContent = "HYBRID 10 Wp";
+          badgeVariant.className = "text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-700/15 text-emerald-800 border border-emerald-700/30";
+          btnHybrid.className = "py-2 px-2 rounded-xl bg-emerald-700 text-white text-xs font-bold shadow-sm transition";
+          btnBasic.className = "py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold border border-stone-300 transition";
+        } else {
+          badgeVariant.textContent = "BASIC PASIF";
+          badgeVariant.className = "text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-orange-700/15 text-orange-800 border border-orange-700/30";
+          btnBasic.className = "py-2 px-2 rounded-xl bg-orange-700 text-white text-xs font-bold shadow-sm transition";
+          btnHybrid.className = "py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold border border-stone-300 transition";
+        }
+        rebuildModel();
+      }
+      btnHybrid.addEventListener('click', () => setVariant("hybrid"));
+      btnBasic.addEventListener('click', () => setVariant("basic"));
+
+      // Bukaan Pintu
+      const sliderDoor = document.getElementById('slider-door');
+      const doorAngleVal = document.getElementById('door-angle-val');
+      function setDoorAngle(deg) {
+        state.doorAngleDeg = deg;
+        sliderDoor.value = deg;
+        doorAngleVal.textContent = `${deg}°`;
+        if (doorPivotGroup) doorPivotGroup.rotation.y = THREE.MathUtils.degToRad(deg);
+      }
+      sliderDoor.addEventListener('input', (e) => setDoorAngle(Number(e.target.value)));
+      document.getElementById('btn-door-close').addEventListener('click', () => setDoorAngle(0));
+      document.getElementById('btn-door-open').addEventListener('click', () => setDoorAngle(105));
+
+      // Exploded View
+      const sliderExplode = document.getElementById('slider-explode');
+      const explodeVal = document.getElementById('explode-val');
+      sliderExplode.addEventListener('input', (e) => {
+        const pct = Number(e.target.value);
+        state.explodeFactor = pct / 100.0;
+        explodeVal.textContent = `${pct}%`;
+        applyExplodeView();
+      });
+
+      // Toggle Simulasi & Lapisan
+      document.getElementById('toggle-flow').addEventListener('change', (e) => {
+        state.showFlow = e.target.checked;
+        if (flowGroup) flowGroup.visible = state.showFlow;
+      });
+      document.getElementById('toggle-xray').addEventListener('change', (e) => {
+        state.xray = e.target.checked;
+        rebuildModel();
+      });
+      document.getElementById('toggle-veggies').addEventListener('change', (e) => {
+        state.showVeggies = e.target.checked;
+        rebuildModel();
+      });
+      document.getElementById('toggle-dims').addEventListener('change', (e) => {
+        state.showDimensions = e.target.checked;
+        if (dimensionGroup) dimensionGroup.visible = state.showDimensions;
+      });
+      document.getElementById('toggle-autorotate').addEventListener('change', (e) => {
+        state.autoRotate = e.target.checked;
+        controls.autoRotate = state.autoRotate;
+        controls.autoRotateSpeed = 1.6;
+      });
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setCameraPreset(btn.dataset.view);
+          if (isMobileViewport()) toggleControlPanel(false);
+        });
+      });
+
+      // Slider Parametrik
+      function updateDimSubtitle() {
+        document.getElementById('dim-label-sub').textContent =
+          `Ukuran luar ${state.L.toFixed(0)} × ${state.P.toFixed(0)} × ${state.T.toFixed(0)} cm`;
+      }
+
+      document.getElementById('param-L').addEventListener('input', (e) => {
+        state.L = parseFloat(e.target.value);
+        document.getElementById('val-L').textContent = `${state.L.toFixed(1)} cm`;
+        updateDimSubtitle();
+        rebuildModel();
+      });
+      document.getElementById('param-P').addEventListener('input', (e) => {
+        state.P = parseFloat(e.target.value);
+        document.getElementById('val-P').textContent = `${state.P.toFixed(1)} cm`;
+        updateDimSubtitle();
+        rebuildModel();
+      });
+      document.getElementById('param-T').addEventListener('input', (e) => {
+        state.T = parseFloat(e.target.value);
+        document.getElementById('val-T').textContent = `${state.T.toFixed(1)} cm`;
+        controls.target.y = state.T / 2.0;
+        updateDimSubtitle();
+        rebuildModel();
+      });
+      document.getElementById('param-WALL').addEventListener('input', (e) => {
+        state.WALL = parseFloat(e.target.value);
+        document.getElementById('val-WALL').textContent = `${state.WALL.toFixed(1)} cm`;
+        rebuildModel();
+      });
+      document.getElementById('param-NRACK').addEventListener('input', (e) => {
+        state.N_RACK = parseInt(e.target.value, 10);
+        document.getElementById('val-NRACK').textContent = `${state.N_RACK} rak`;
+        rebuildModel();
+      });
+
+      document.getElementById('btn-reset-params').addEventListener('click', () => {
+        state.L = 40.0;
+        state.P = 45.0;
+        state.T = 80.0;
+        state.WALL = 2.0;
+        state.N_RACK = 3;
+        document.getElementById('param-L').value = 40;
+        document.getElementById('param-P').value = 45;
+        document.getElementById('param-T').value = 80;
+        document.getElementById('param-WALL').value = 2.0;
+        document.getElementById('param-NRACK').value = 3;
+        document.getElementById('val-L').textContent = "40.0 cm";
+        document.getElementById('val-P').textContent = "45.0 cm";
+        document.getElementById('val-T').textContent = "80.0 cm";
+        document.getElementById('val-WALL').textContent = "2.0 cm";
+        document.getElementById('val-NRACK').textContent = "3 rak";
+        updateDimSubtitle();
+        rebuildModel();
+        setCameraPreset('iso');
+      });
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (fanBladesGroup) {
+        fanBladesGroup.rotation.z += 0.16;
+      }
+
+      if (state.showFlow && flowGroup && flowGroup.visible) {
+        waterParticles.forEach(p => {
+          if (p.type === "wick") {
+            p.mesh.position.z += p.speed;
+            if (p.mesh.position.z > p.endZ) {
+              p.mesh.position.z = p.startZ;
+            }
+          } else {
+            p.mesh.position.y -= p.speed;
+            if (p.mesh.position.y < p.endY) {
+              p.mesh.position.y = p.startY;
+            }
+          }
+        });
+
+        airParticles.forEach(p => {
+          p.mesh.position.z += p.speedZ;
+          if (p.mesh.position.z > p.maxZ) {
+            p.mesh.position.z = p.startZ;
+          }
+          const progress = (p.mesh.position.z - p.startZ) / (p.maxZ - p.startZ);
+          const spread = Math.min(1.0, progress * 2.2);
+          p.mesh.position.x = p.targetX * spread;
+          p.mesh.position.y = p.fanCenterY * (1 - spread) + p.targetY * spread;
+        });
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      initScene();
+    };
+  </script>
+</body>
+</html>
